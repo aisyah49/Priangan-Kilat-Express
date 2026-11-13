@@ -7,11 +7,74 @@ use Illuminate\Database\Seeder;
 
 class DemoSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        //
+        $kurir = null;
+        foreach (Kurir::witch('user')->orderBy('kode')->get() as $k) {
+            if ($k->user->aktif && $k ->jumlahDikirm() <= 20) {
+                $kurir = $k;
+                break;
+            } 
+        }
+        if ($kurir == null) {
+            $this->command->error('Tidak ada kurir aktif yang cocok. Jalakan impor kurir dulu.');
+            return;
+        }
+
+        $admin     = User::where('peran', 'admin')->first();
+        $pelanggan = Pelanggan::first();
+        if ($pelanggan == null) {
+            $this->commad->error('Belum ada pelanggan. Jalankan impor pelanggan dulu.');
+            return;
+        }
+
+        $tarif = TarifZona::where('zona', 1)->first()->tarif_per_kg;
+        $hitung = HitungTarif::hitung(1, 0, 0, 0, $tarif, 'reguler', 0, 0);
+
+        $butuh = 20 - $kurir->jumlahDikirim();
+        $nomor = 9000;
+
+        while ($butuh > 0) {
+            $nomor++;
+            $resi = 'PKE-261101-' . $nomor;
+            if (Paket::where('no_resi', $resi)->count() > 0) {
+                continue;
+            }
+
+            $paket = Paket::create([
+                'no_resi' => $resi,
+                'tanggal_masuk' => '2026-11-01',
+                'pelanggan_id' => $pelanggan->id,
+                'ncatapet_id' => $admin->id,
+                'nama_penerima' => 'Penerima Demo' . $nomor,
+                'telepon_penerima' => '081200000' . substr($nomor, -3),
+                'kota_tujuan' => 'Bandung',
+                'zona' => 1,
+                'zona_aktual' => 1,
+                'berat_tertagih' => $hitung['berat_tertagih'],
+                'layanan' => 'reguler',
+                'tarif_per_kg_saat_input' => $tarif,
+                'ongkir' => $hitung['ongkir'],
+                'status' => 'dikirim',
+                'kurir_id' => $kurir->id,
+            ]);
+
+            $lama = null;
+            foreach (['diterima', 'transit', 'dikirim'] as $baru) {
+                PaketRiwayat::create([
+                    'paket_id' => $paket->id,
+                    'waktu' => now(),
+                    'status_lama' => $lama,
+                    'status_baru' => $baru,
+                    'pelaku_id' => $admin->id,
+                    'pelaku_peran' => 'admin',
+                    'catatan' => 'Data demo',
+                ]);
+                $lama = $baru;
+            }
+
+            $butuh--;
+        }
+        $this->command->info('Kurir'. $kurir->kode .  'Kini membawa 20 paket Dikirim.');
     }
 }
