@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Iluminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Hash;
 
 class AkunController extends Controller
 {
@@ -25,14 +25,14 @@ class AkunController extends Controller
         }
 
         if (strlen($request->password_baru) < 8) {
-            return back()->with('error', 'Password baru minmal 8 karakter.');
+            return back()->with('error', 'Password baru minimal 8 karakter.');
         }
 
         if ($request->password_baru == $request->password_lama) {
             return back()->with('error', 'Password baru harus berbeda dari password lama.');
         }
 
-        if ($request->password != $request->ulangi_password) {
+        if ($request->password_baru != $request->ulangi_password) {
             return back()->with('error', 'Ulangi password tidak sama.');
         }
 
@@ -40,6 +40,6 @@ class AkunController extends Controller
         $user->wajib_ganti_password = false;
         $user->save();
 
-        return back()-with('sukses', 'Password berhasil diganti.')
+        return back()->with('sukses', 'Password berhasil diganti.');
     }
 }
