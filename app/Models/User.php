@@ -20,4 +20,9 @@ class User extends Authenticatable
             'wajib_ganti_password' => 'boolean',
         ];
     }
+
+    public function kurir()
+    {
+        return $this->hasOne(Kurir::class);
+    }
 }

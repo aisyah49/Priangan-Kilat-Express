@@ -6,5 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class TarifZona extends Model
 {
-    //
+    protected $table   = 'tarif_zona';
+    protected $guarded = [];
 }
