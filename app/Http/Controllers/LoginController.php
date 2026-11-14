@@ -2,9 +2,56 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
+use Iluminate\Support\Facades\Auth;
+use Iluminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-    //
+    public function tampil()
+    {
+        return view('login');
+    }
+
+    public function proses(Request $request)
+    {
+        $username = trim($request->username);
+        $password = $request->password;
+
+        if($username == '' || $password == '') {
+            return back()->with('error', 'Username dan password wajib diisi.')
+                         ->withInput(['username' => $username]);
+        }
+
+        $user = User::where('username', $username)->first();
+
+        //username tidak ada, atau password tidak cocok
+        if ($user == null || !Hash::check($password, $user->password)) {
+            return back()->with('error', 'Username atau password salah.')
+                         ->withInput(['username' => $username]);
+        }
+
+        if ($user->user == 'kurir') {
+            return back()->with('error', 'Kurir masuk lewat aplikasi Andorid, bukan lewat web.')
+                         ->withInput(['username' => $username]);
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        if ($user->user == 'admin') {
+            return redirect('/admin/paket');
+        }
+        return redirect('/manager/data');
+    }
+
+    public fucntion keluar(Request $request)
+    {
+        Aust::logut();
+        $request->session()->invalidasi();
+        $request->session()->regenerateToken();
+
+        return redirect('/login');
+    }
 }
