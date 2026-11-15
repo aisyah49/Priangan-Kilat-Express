@@ -8,13 +8,11 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CekPeran
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  Closure(Request): (Response)  $next
-     */
     public function handle(Request $request, Closure $next): Response
     {
+        if ($request->user()->user != $user) {
+            return response()->view('error403', [], 403);
+        }
         return $next($request);
     }
 }
