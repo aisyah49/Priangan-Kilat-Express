@@ -14,4 +14,9 @@ class PaketRiwayat extends Model
     {
         return ['waktu' => 'datetime'];
     }
+
+    public function pelaku()
+    {
+        return $this->belongsTo(User::class, 'pelaku_id');
+    }
 }

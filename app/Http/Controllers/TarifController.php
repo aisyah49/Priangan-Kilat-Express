@@ -10,7 +10,7 @@ class TarifController extends Controller
     public function tampil()
     {
         return view('tarif', [
-            'tarif' => TarifZona::orderBy('zona')->get(),
+            'tarif'     => TarifZona::orderBy('zona')->get(),
             'bolehUbah' => auth()->user()->user == 'Manager',
         ]);
     }
