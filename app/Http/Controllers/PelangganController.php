@@ -33,7 +33,7 @@ class PelangganController extends Controller
 
     public function formUbah($id)
     {
-        return view('pelanggan-ubah', ['pelanggan' => Pelanggan::findOrFail($id)]);
+        return view('pelanggan', ['pelanggan' => Pelanggan::findOrFail($id)]);
     }
 
     public function ubah(Request $request, $id)

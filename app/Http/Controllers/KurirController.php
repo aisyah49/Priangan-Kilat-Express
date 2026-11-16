@@ -51,7 +51,7 @@ class KurirController extends Controller
     public function formUbah($id)
     {
         $kurir = Kurir::findOrFail($id);
-        return view('kurir-ubah', ['kurir' => $kurir]);
+        return view('kurir', ['kurir' => $kurir]);
     }
 
     public function ubah(Request $request, $id)
