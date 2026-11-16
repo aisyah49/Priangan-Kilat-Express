@@ -135,63 +135,90 @@ class ImporData
         ];
     }
 
-    // IMPOR DATA KURIR
+    
     public static function imporKurir(array $read): array
     {
         $s = self::statistik($read);
 
-        foreach ($read['baris'] as $row) {
-            $code = strtoupper(self::ambil($row, 'kode'));
-            $rawPhone = self::ambil($row, 'telepon');
+        oreach ($read['baris'] as $row) {
+            $kode = strtoupper(self::ambil($row, 'kode'));
+            $namaAsli = self::ambil($row, 'nama');
+            $teleponAsli = self::ambil($row, 'telepon');
+            $statusAsli = strtolower(trim(self::ambil($row, 'status')));
 
             if (
-                $code === '' ||
-                Telepon::cekError($rawPhone) !== null
+                !preg_match('/^KUR-[0-9]{2,}$/', $kode) ||
+                $namaAsli === '' ||
+                Telepon::cekError($teleponAsli) !== null ||
+                !in_array($statusAsli, ['aktif', 'nonaktif'])
             ) {
                 $s['dilewati']++;
                 continue;
             }
 
-            $phone = Telepon::rapikan($rawPhone);
+            $nama = Str::title($namaAsli);
+            $telepon = Telepon::rapikan($teleponAsli);
+            $aktif = $statusAsli === 'aktif';
 
-            if ($phone !== $rawPhone) {
+            if ($nama !== $namaAsli || $telepon !== $teleponAsli) {
                 $s['dirapikan']++;
             }
 
-            $courier = Kurir::where('kode', $code)->first();
+            $kurir = Kurir::with('user')
+                ->where('kode', $kode)
+                ->first();
 
-            if (!$courier) {
-                $name = self::ambil($row, 'nama');
+            if ($kurir) {
+                $user = $kurir->user;
 
+                $user->nama = $nama;
+                $user->aktif = $aktif;
+                $user->save();
+
+                $kurir->telepon = $telepon;
+                $kurir->save();
+
+                $s['diimpor']++;
+                continue;
+            }
+
+            $user = User::where('username', $kode)->first();
+
+            if ($user && $user->user !== 'kurir') {
+                $s['dilewati']++;
+                continue;
+            }
+
+            if (!$user) {
                 $user = User::create([
-                    'username' => $code,
-                    'nama' => $name !== ''
-                        ? Str::title($name)
-                        : $code,
+                    'username' => $kode,
+                    'nama' => $nama,
                     'password' => env(
                         'KURIR_PASSWORD_SEMENTARA',
                         'Kurir12345'
                     ),
                     'user' => 'kurir',
-                    'aktif' => true,
+                    'aktif' => $aktif,
                     'wajib_ganti_password' => true,
                 ]);
-
-                Kurir::create([
-                    'user_id' => $user->id,
-                    'kode' => $code,
-                    'telepon' => $phone
-                ]);
             } else {
-                $courier->telepon = $phone;
-                $courier->save();
+                $user->nama = $nama;
+                $user->aktif = $aktif;
+                $user->save();
             }
+
+            Kurir::create([
+                'user_id' => $user->id,
+                'kode' => $kode,
+                'telepon' => $telepon,
+            ]);
 
             $s['diimpor']++;
         }
 
         return $s;
     }
+
 
     // IMPOR DATA PELANGGAN
     public static function imporPelanggan(array $read): array
