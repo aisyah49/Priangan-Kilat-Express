@@ -8,6 +8,6 @@
         <p>Kode kurir <input type="text" value="{{ $kurir->kode }}" disabled></p>
         <p>Telepon <input type="text" name="telepon" value="{{ old('telepon', $kurir->telepon) }}"></p>
         <button class="biru" type="submit">Simpan</button>
-        <a href="/admin/data">Batal</a>
+        <a href="/admin/kurir">Batal</a>
     </form>
 @endsection

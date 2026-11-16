@@ -8,6 +8,6 @@
         <p>Nama <input type="text" name="nama" value="{{ old('nama', $pelanggan->nama) }}"></p>
         <p>Telepon <input type="text" name="telepon" value="{{ old('telepon', $pelanggan->telepon) }}"></p>
         <button class="biru" type="submit">Simpan</button>
-        <a href="/admin/data">Batal</a>
+        <a href="/admin/pelanggan">Batal</a>
     </form>
 @endsection

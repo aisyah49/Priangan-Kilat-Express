@@ -1,3 +1,4 @@
+
 <?php
 
 namespace App\Http\Controllers;
@@ -6,11 +7,11 @@ use App\Logika\BuatResi;
 use App\Logika\HitungTarif;
 use App\Logika\PusatWilayah;
 use App\Logika\Telepon;
+use App\Logika\UbahStatus;
 use App\Models\Paket;
 use App\Models\PaketRiwayat;
 use App\Models\Pelanggan;
 use App\Models\TarifZona;
-use App\Logika\UbahStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -25,6 +26,36 @@ class PaketController extends Controller
         ]);
     }
 
+    public function cekZona(Request $request)
+    {
+        $kota = trim((string) $request->kota_tujuan);
+
+        if ($kota == '') {
+            return back()
+                ->withInput()
+                ->with('zona_info', 'Isi kota tujuan terlebih dahulu.');
+        }
+
+        $zona = PusatWilayah::cariZona($kota);
+
+        $input = $request->except('_token');
+
+        if ($zona == null) {
+            $input['zona_manual'] = '1';
+
+            return back()
+                ->withInput($input)
+                ->with('zona_info', 'Wilayah tidak ditemukan atau berada di luar cakupan API. Silakan pilih zona secara manual.');
+        }
+
+        $input['zona'] = (string) $zona;
+        $input['zona_manual'] = '0';
+
+        return back()
+            ->withInput($input)
+            ->with('zona_info', 'Kota ' . $kota . ' berhasil ditemukan. Zona otomatis: Zona ' . $zona . '.');
+    }
+
     public function hitung(Request $request)
     {
         $data = $this->siapkan($request);
@@ -32,6 +63,7 @@ class PaketController extends Controller
         if ($data['error'] != null) {
             return back()->withInput()->with('error', $data['error']);
         }
+
         return back()->withInput()->with('ringkasan', $data);
     }
 
@@ -40,25 +72,32 @@ class PaketController extends Controller
         if (Pelanggan::find($request->pelanggan_id) == null) {
             return back()->withInput()->with('error', 'Pilih pengirim (pelanggan) terlebih dahulu.');
         }
+
         if (trim($request->nama_penerima) == '') {
             return back()->withInput()->with('error', 'Nama penerima wajib diisi.');
         }
+
         $pesan = Telepon::cekError($request->telepon_penerima);
-        if ($pesan !=null) {
+
+        if ($pesan != null) {
             return back()->withInput()->with('error', 'Nomor telepon penerima tidak valid: ' . $pesan);
         }
+
         if (trim($request->alamat_penerima) == '') {
             return back()->withInput()->with('error', 'Alamat penerima wajib diisi.');
         }
 
         $data = $this->siapkan($request);
+
         if ($data['error'] != null) {
             return back()->withInput()->with('error', $data['error']);
         }
+
         $hasil = $data['hasil'];
 
         DB::beginTransaction();
-        try{
+
+        try {
             $resi = BuatResi::baru();
 
             $paket = Paket::create([
@@ -103,6 +142,7 @@ class PaketController extends Controller
             DB::commit();
         } catch (\Throwable $e) {
             DB::rollback();
+
             return back()->withInput()->with('error', 'Paket gagal disimpan, silakan coba lagi.');
         }
 
@@ -112,18 +152,20 @@ class PaketController extends Controller
 
     private function siapkan(Request $request)
     {
-        $kota  = trim($request->kota_tujuan);
+        $kota  = trim((string) $request->kota_tujuan);
         $berat = $request->berat_aktual;
 
-        if ($kota == ''){
+        if ($kota == '') {
             return ['error' => 'Kota tujuan wajib diisi.'];
         }
+
         if (!is_numeric($berat) || $berat <= 0 || $berat > 1000) {
             return ['error' => 'Berat harus berupa angka lebih dari 0 (maksimal 1000 kg).'];
         }
 
         foreach (['panjang', 'lebar', 'tinggi'] as $nama) {
             $nilai = $request->input($nama);
+
             if ($nilai != '' && (!is_numeric($nilai) || $nilai < 0)) {
                 return ['error' => 'Panjang, lebar, dan tinggi harus berupa angka.'];
             }
@@ -135,37 +177,50 @@ class PaketController extends Controller
 
         $cod = $request->cod == '1';
         $nilaiCod = 0;
+
         if ($cod) {
             if (!ctype_digit((string) $request->nilai_cod) || (int) $request->nilai_cod < 1) {
                 return ['error' => 'Nilai COD harus berupa angka bulat lebih dari 0.'];
             }
+
             $nilaiCod = (int) $request->nilai_cod;
         }
 
         $asuransi = $request->asuransi == '1';
         $nilaiBarang = 0;
+
         if ($asuransi) {
             if (!ctype_digit((string) $request->nilai_barang) || (int) $request->nilai_barang < 1) {
                 return ['error' => 'Nilai barang harus berupa angka bulat lebih dari 0.'];
             }
+
             $nilaiBarang = (int) $request->nilai_barang;
         }
 
         if ($request->zona_manual == '1') {
             $zona = (int) $request->zona;
+
             if ($zona < 1 || $zona > 3) {
                 return ['error' => 'Pilih zona pada pilihan zona manual.'];
             }
+
             $manual = true;
         } else {
             $zona = PusatWilayah::cariZona($kota);
             $manual = false;
+
             if ($zona == null) {
                 return ['error' => 'Zona tidak dapat ditentukan otomatis. Centang "Isi zona manual" lalu pilih zona.'];
             }
         }
 
-        $tarif = TarifZona::where('zona', $zona)->first()->tarif_per_kg;
+        $tarifZona = TarifZona::where('zona', $zona)->first();
+
+        if ($tarifZona == null) {
+            return ['error' => 'Tarif untuk zona tersebut belum tersedia.'];
+        }
+
+        $tarif = $tarifZona->tarif_per_kg;
 
         $hasil = HitungTarif::hitung(
             (float) $berat,
@@ -187,7 +242,7 @@ class PaketController extends Controller
             'nilai_cod'    => $nilaiCod,
             'asuransi'     => $asuransi,
             'nilai_barang' => $nilaiBarang,
-            'hasil'        => $hasil
+            'hasil'        => $hasil,
         ];
     }
 
@@ -198,6 +253,7 @@ class PaketController extends Controller
         if ($request->status != '') {
             $query->where('status', $request->status);
         }
+
         if ($request->cari != '') {
             $query->where('no_resi', 'like', '%' . strtoupper(trim($request->cari)) . '%');
         }
@@ -218,12 +274,17 @@ class PaketController extends Controller
 
     public function ubahStatus(Request $request, $id)
     {
-        $error = UbahStatus::ubah($id, $request->status_baru, auth()->user(), trim((string) $request->catatan));
+        $error = UbahStatus::ubah(
+            $id,
+            $request->status_baru,
+            auth()->user(),
+            trim((string) $request->catatan)
+        );
 
         if ($error != null) {
             return back()->with('error', $error);
         }
+
         return back()->with('sukses', 'Status berhasil diubah.');
     }
-
 }

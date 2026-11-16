@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\AkunController;
@@ -18,9 +19,11 @@ Route::get('/', function () {
     if (!Auth::check()) {
         return redirect('/login');
     }
+
     if (Auth::user()->user == 'Admin') {
         return redirect('/admin/paket');
     }
+
     return redirect('/manajer/data');
 });
 
@@ -35,7 +38,8 @@ Route::get('/cek-resi', [CekResiController::class, 'tampil']);
 
 Route::middleware(['auth', 'user:Admin'])->group(function () {
 
-    Route::get('/admin/data', [DataController::class, 'index']);
+    Route::get('/admin/pelanggan', [DataController::class, 'pelanggan']);
+    Route::get('/admin/kurir', [DataController::class, 'kurir']);
 
     Route::post('/admin/kurir', [KurirController::class, 'simpan']);
     Route::get('/admin/kurir/{id}/ubah', [KurirController::class, 'formUbah']);
@@ -52,11 +56,11 @@ Route::middleware(['auth', 'user:Admin'])->group(function () {
 
     Route::get('/admin/paket/baru', [PaketController::class, 'baru']);
     Route::post('/admin/paket/hitung', [PaketController::class, 'hitung']);
+    Route::post('/admin/paket/cek-zona', [PaketController::class, 'cekZona']);
     Route::post('/admin/paket', [PaketController::class, 'simpan']);
 
     Route::get('/admin/paket', [PaketController::class, 'index']);
     Route::get('/admin/paket/{noResi}', [PaketController::class, 'detail']);
-
     Route::post('/admin/paket/{id}/status', [PaketController::class, 'ubahStatus']);
 
     Route::get('/admin/penugasan', [PenugasanController::class, 'tampil']);
@@ -68,7 +72,7 @@ Route::middleware(['auth', 'user:Admin'])->group(function () {
 
 Route::middleware(['auth', 'user:Manager'])->group(function () {
 
-    Route::get('/manajer/data', [DataController::class, 'index']);
+    Route::get('/manajer/data', [DataController::class, 'pelanggan']);
 
     Route::get('/manajer/tarif', [TarifController::class, 'tampil']);
     Route::post('/manajer/tarif', [TarifController::class, 'simpan']);
