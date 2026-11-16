@@ -40,15 +40,15 @@ class LoginController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        if ($user->user == 'admin') {
+        if ($user->user == 'Admin') {
             return redirect('/admin/paket');
         }
-        return redirect('/manager/data');
+        return redirect('/manajer/data');
     }
 
     public function keluar(Request $request)
     {
-        Aust::logout();
+        Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

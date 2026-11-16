@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CekPeran
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string $user): Response
     {
         if ($request->user()->user != $user) {
             return response()->view('error403', [], 403);
