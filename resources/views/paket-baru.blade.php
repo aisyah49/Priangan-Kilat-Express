@@ -84,13 +84,6 @@
             </p>
 
             <p>
-                Dimensi (cm, boleh kosong):
-                P <input type="text" name="panjang" size="5" value="{{ old('panjang') }}">
-                L <input type="text" name="lebar" size="5" value="{{ old('lebar') }}">
-                T <input type="text" name="tinggi" size="5" value="{{ old('tinggi') }}">
-            </p>
-
-            <p>
                 Layanan
                 <select name="layanan">
                     <option value="reguler" {{ old('layanan') == 'reguler' ? 'selected' : '' }}>Reguler</option>
@@ -132,10 +125,6 @@
                     <tr>
                         <td>Berat aktual</td>
                         <td>{{ old('berat_aktual') }} kg</td>
-                    </tr>
-                    <tr>
-                        <td>Berat volumetrik</td>
-                        <td>{{ $h['berat_volumetrik'] ?? '-' }}</td>
                     </tr>
                     <tr>
                         <td>Berat dipakai (dibulatkan)</td>

@@ -110,10 +110,7 @@ class PaketController extends Controller
                 'kota_tujuan'             => trim($request->kota_tujuan),
                 'zona'                    => $data['zona'],
                 'zona_manual'             => $data['manual'],
-                'berat_aktual'            => $request->berat_aktual,
-                'panjang'                 => $request->panjang == '' ? null : $request->panjang,
-                'lebar'                   => $request->lebar == '' ? null : $request->lebar,
-                'tinggi'                  => $request->tinggi == '' ? null : $request->tinggi,
+                'berat_aktual'            => str_replace(',', '.', trim((string) $request->berat_aktual)),
                 'berat_volumetrik'        => $hasil['berat_volumetrik'],
                 'berat_tertagih'          => $hasil['berat_tertagih'],
                 'layanan'                 => $request->layanan,
@@ -152,22 +149,14 @@ class PaketController extends Controller
     private function siapkan(Request $request)
     {
         $kota  = trim((string) $request->kota_tujuan);
-        $berat = $request->berat_aktual;
+        $berat = str_replace(',', '.', trim((string) $request->berat_aktual));
 
         if ($kota == '') {
             return ['error' => 'Kota tujuan wajib diisi.'];
         }
 
-        if (!is_numeric($berat) || $berat <= 0 || $berat > 1000) {
-            return ['error' => 'Berat harus berupa angka lebih dari 0 (maksimal 1000 kg).'];
-        }
-
-        foreach (['panjang', 'lebar', 'tinggi'] as $nama) {
-            $nilai = $request->input($nama);
-
-            if ($nilai != '' && (!is_numeric($nilai) || $nilai < 0)) {
-                return ['error' => 'Panjang, lebar, dan tinggi harus berupa angka.'];
-            }
+        if (!is_numeric($berat) || $berat < 0.1 || $berat > 1000) {
+            return ['error' => 'Berat minimal 0,1 kg dan maksimal 1000 kg.'];
         }
 
         if ($request->layanan != 'reguler' && $request->layanan != 'express') {
@@ -223,9 +212,9 @@ class PaketController extends Controller
 
         $hasil = HitungTarif::hitung(
             (float) $berat,
-            (float) $request->panjang,
-            (float) $request->lebar,
-            (float) $request->tinggi,
+            0,
+            0,
+            0,
             $tarif,
             $request->layanan,
             $nilaiCod,
