@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
-use Iluminate\Support\Facades\Auth;
-use Iluminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
@@ -46,10 +46,10 @@ class LoginController extends Controller
         return redirect('/manager/data');
     }
 
-    public fucntion keluar(Request $request)
+    public function keluar(Request $request)
     {
-        Aust::logut();
-        $request->session()->invalidasi();
+        Aust::logout();
+        $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect('/login');

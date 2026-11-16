@@ -4,14 +4,21 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use App\Logika\HitungTarif;
+use App\Models\Kurir;
+use App\Models\Paket;
+use App\Models\PaketRiwayat;
+use App\Models\Pelanggan;
+use App\Models\TarifZona;
+use App\Models\User;
 
 class DemoSeeder extends Seeder
 {
     public function run(): void
     {
         $kurir = null;
-        foreach (Kurir::witch('user')->orderBy('kode')->get() as $k) {
-            if ($k->user->aktif && $k ->jumlahDikirm() <= 20) {
+        foreach (Kurir::with('user')->orderBy('kode')->get() as $k) {
+            if ($k->user->aktif && $k ->jumlahDikirim() < 20) {
                 $kurir = $k;
                 break;
             } 
@@ -21,10 +28,10 @@ class DemoSeeder extends Seeder
             return;
         }
 
-        $admin     = User::where('peran', 'admin')->first();
+        $admin     = User::where('user', 'admin')->first();
         $pelanggan = Pelanggan::first();
         if ($pelanggan == null) {
-            $this->commad->error('Belum ada pelanggan. Jalankan impor pelanggan dulu.');
+            $this->command->error('Belum ada pelanggan. Jalankan impor pelanggan dulu.');
             return;
         }
 
@@ -45,12 +52,12 @@ class DemoSeeder extends Seeder
                 'no_resi' => $resi,
                 'tanggal_masuk' => '2026-11-01',
                 'pelanggan_id' => $pelanggan->id,
-                'ncatapet_id' => $admin->id,
+                'pencatat_id' => $admin->id,
                 'nama_penerima' => 'Penerima Demo' . $nomor,
                 'telepon_penerima' => '081200000' . substr($nomor, -3),
                 'kota_tujuan' => 'Bandung',
                 'zona' => 1,
-                'zona_aktual' => 1,
+                //'zona_aktual' => 1,
                 'berat_tertagih' => $hitung['berat_tertagih'],
                 'layanan' => 'reguler',
                 'tarif_per_kg_saat_input' => $tarif,

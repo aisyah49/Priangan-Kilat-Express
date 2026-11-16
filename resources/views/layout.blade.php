@@ -29,7 +29,7 @@
     <div class="atas">
         <strong>Priangan Kilat Express</strong>
         <div>
-            {{ auth()->user()->nama }} ({{ auth()->user()->peran }})
+            {{ auth()->user()->nama }} ({{ auth()->user()->user }})
             <form method="POST" action="/logout" style="display:inline">
                 @csrf
                 <button type="submit">Keluar</button>
@@ -39,7 +39,7 @@
 
     <div class="isi">
         <div class="menu">
-            @if (auth()->user()->peran == 'admin')
+            @if (auth()->user()->user == 'Admin')
                 <a href="/admin/paket">Daftar Paket</a>
                 <a href="/admin/paket/baru">Input Paket</a>
                 <a href="/admin/penugasan">Penugasan Kurir</a>
@@ -49,7 +49,7 @@
                 <a href="/admin/tarif">Tarif Zona</a>
             @endif
 
-            @if (auth()->user()->peran == 'manajer')
+            @if (auth()->user()->user == 'Manager')
                 <a href="/manajer/data">Data Pelanggan & Kurir</a>
                 <a href="/manajer/tarif">Tarif Zona</a>
                 <a href="/manajer/laporan">Laporan</a>
