@@ -22,8 +22,5 @@ Route::post('/logout', [LoginController::class, 'keluar'])->middleware('auth');
 Route::get('/akun', [AkunController::class, 'tampil'])->middleware('auth');
 Route::post('/akun', [AkunController::class, 'simpan'])->middleware('auth');
 
-Route::view('/admin/paket', 'admin.paket')->middleware(['auth', 'peran:admin']);
-Route::view('/manajer/data', 'manajer.data')->middleware(['auth', 'peran:manajer']);
-
-
->Nama `->name('login')` wajib. Tanpa itu, membuka halaman yang butuh login akan error "Route [login] not defined".
+Route::view('/admin/paket', 'admin.paket')->middleware(['auth', 'user:Admin']);
+Route::view('/manajer/data', 'manajer.data')->middleware(['auth', 'user:Manajer']);
