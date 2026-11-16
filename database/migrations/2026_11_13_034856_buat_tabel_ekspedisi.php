@@ -62,7 +62,7 @@ return new class extends Migration
             $table->decimal('lebar', 8, 2)->nullable();
             $table->decimal('tinggi', 8, 2)->nullable();
             $table->decimal('berat_volumetrik', 8, 2)->nullable();
-            $table->unsignedInteger('berat_tertagih')->nullable();
+            $table->decimal('berat_tertagih', 8, 2)->nullable();
             $table->boolean('perlu_verifikasi')->default(false);
             $table->string('layanan', 10)->default('reguler');
             $table->unsignedInteger('tarif_per_kg_saat_input')->nullable();

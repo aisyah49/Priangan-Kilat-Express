@@ -13,12 +13,8 @@ class HitungTarif
 
         $dipakai = max($beratAktual, $volumetrik);
 
-        $tertagih = (int) ceil(round($dipakai, 4));
-        if ($tertagih < 1) {
-             $tertagih = 1;
-        }
-
-        $ongkir = $tertagih * $tarifPerKg;
+        $tertagih = round($dipakai, 2);
+        $ongkir = (int) round($tertagih * $tarifPerKg);
         if ($layanan == 'express') {
             $ongkir = (int) round($ongkir * 1.5);
         }

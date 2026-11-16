@@ -9,6 +9,14 @@ use Illuminate\Support\Str;
 
 class PelangganController extends Controller
 {
+    public function index()
+    {
+        return view('pelanggan-daftar', [
+            'pelanggan' => Pelanggan::orderBy('nama')->get(),
+            'bolehUbah' => auth()->user()->user == 'Admin',
+        ]);
+    }
+    
     public function simpan(Request $request)
     {
         $nama = Str::title(trim($request->nama));

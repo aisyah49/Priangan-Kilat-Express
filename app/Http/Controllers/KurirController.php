@@ -10,6 +10,14 @@ use Illuminate\Http\Request;
 
 class KurirController extends Controller
 {
+     public function index()
+    {
+        return view('kurir-daftar', [
+            'kurir' => Kurir::with('user')->orderBy('kode')->get(),
+            'bolehUbah' => auth()->user()->user == 'Admin',
+        ]);
+    }
+    
     public function simpan(Request $request)
     {
         $kode     = strtoupper(trim($request->kode));
