@@ -66,7 +66,7 @@ class KurirController extends Controller
         $kurir->telepon = Telepon::rapikan($request->telepon);
         $kurir->save();
 
-        return redirect('/admin/data')->with('sukses', 'Data kurir diperbarui.');
+        return redirect('/admin/kurir')->with('sukses', 'Data kurir diperbarui.');
     }
 
     public function nonaktifkan($id)

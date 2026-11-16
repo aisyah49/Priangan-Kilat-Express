@@ -44,13 +44,15 @@
                 <a href="/admin/paket/baru">Input Paket</a>
                 <a href="/admin/penugasan">Penugasan Kurir</a>
                 <a href="/admin/setoran-cod">Setoran COD</a>
-                <a href="/admin/data">Data Pelanggan & Kurir</a>
+                <a href="/admin/pelanggan">Data Pelanggan</a>
+                <a href="/admin/kurir">Data Kurir</a>
                 <a href="/admin/impor">Impor Data</a>
                 <a href="/admin/tarif">Tarif Zona</a>
             @endif
 
             @if (auth()->user()->user == 'Manager')
-                <a href="/manajer/data">Data Pelanggan & Kurir</a>
+                <a href="/manajer/data">Data Pelanggan</a>
+                <a href="/manajer/kurir">Data Kurir</a>
                 <a href="/manajer/tarif">Tarif Zona</a>
                 <a href="/manajer/laporan">Laporan</a>
                 <a href="/manajer/performa-kurir">Performa Kurir</a>

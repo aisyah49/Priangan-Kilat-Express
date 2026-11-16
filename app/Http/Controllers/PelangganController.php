@@ -53,6 +53,6 @@ class PelangganController extends Controller
         $pelanggan->telepon = Telepon::rapikan($request->telepon);
         $pelanggan->save();
 
-        return redirect('/admin/data')->with('sukses', 'Data pelanggan diperbarui.');
+        return redirect('/admin/pelanggan')->with('sukses', 'Data pelanggan diperbarui.');
     }
 }
