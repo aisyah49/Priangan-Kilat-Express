@@ -4,23 +4,32 @@
 @section('isi')
     <h2>Daftar Paket</h2>
 
-    <div class="kartu">
-        <form method="GET" action="/admin/paket">
-            Status
+    <form method="GET" action="/admin/paket" class="filter-baris">
+        <div>
+            <label class="teks">Status</label>
             <select name="status">
                 <option value="">Semua</option>
                 @foreach (\App\Models\Paket::STATUS as $kode => $nama)
                     <option value="{{ $kode }}" {{ request('status') == $kode ? 'selected' : '' }}>{{ $nama }}</option>
                 @endforeach
             </select>
-            Cari resi <input type="text" name="cari" value="{{ request('cari') }}">
-            <button class="biru" type="submit">Tampilkan</button>
-            <a href="/admin/paket/baru">+ Input Paket</a>
-        </form>
+        </div>
+        <div>
+            <label class="teks">Cari</label>
+            <input type="text" name="cari" placeholder="No. resi, nama, telepon, atau kode kurir"
+                   value="{{ request('cari') }}" style="width:340px">
+        </div>
+        <button class="biru" type="submit">Tampilkan</button>
+    </form>
+
+    <div class="legenda">
+        <div><span class="ikon">!</span> = Tertahan di status Transit lebih dari 3 hari</div>
+        <div><span class="ikon">?</span> = Perlu verifikasi (berat belum ada)</div>
     </div>
 
     <table>
         <tr>
+            <th style="width:44px"></th>
             <th>No. Resi</th>
             <th>Penerima</th>
             <th>Kota Tujuan</th>
@@ -34,21 +43,22 @@
 
         @foreach ($paket as $p)
             <tr>
+                <td>
+                    @if ($p->tertahan())
+                        <span class="ikon">!</span>
+                    @elseif ($p->berat_aktual == null)
+                        <span class="ikon">?</span>
+                    @endif
+                </td>
                 <td>{{ $p->no_resi }}</td>
                 <td>{{ $p->nama_penerima }}</td>
                 <td>{{ $p->kota_tujuan }}</td>
                 <td>{{ $p->zona ?? '-' }}</td>
-                <td>
-                    {{ $p->berat_tertagih ? $p->berat_tertagih . ' kg' : '-' }}
-                    @if ($p->berat_aktual == null) ? @endif
-                </td>
+                <td>{{ $p->berat_tertagih ? ($p->berat_tertagih + 0) . ' kg' : '-' }}</td>
                 <td>{{ ucfirst($p->layanan) }}</td>
-                <td>
-                    {{ \App\Models\Paket::STATUS[$p->status] }}
-                    @if ($p->tertahan()) ! @endif
-                </td>
+                <td><span class="lencana s-{{ $p->status }}">{{ \App\Models\Paket::STATUS[$p->status] }}</span></td>
                 <td>{{ $p->kurir->kode ?? '-' }}</td>
-                <td>
+                <td class="aksi">
                     <a href="/admin/paket/{{ $p->no_resi }}">
                         {{ ($p->status == 'diterima' || $p->status == 'gagal_kirim') ? 'Ubah status' : 'Detail' }}
                     </a>
@@ -57,19 +67,21 @@
         @endforeach
 
         @if ($paket->count() == 0)
-            <tr><td colspan="9">Belum ada paket.</td></tr>
+            <tr>
+                <td colspan="10">
+                    {{ (request('cari') != '' || request('status') != '') ? 'Tidak ada paket yang cocok dengan pencarian.' : 'Belum ada paket.' }}
+                </td>
+            </tr>
         @endif
     </table>
 
-    <p>
+    <div class="halaman">
         @if ($paket->previousPageUrl())
             <a href="{{ $paket->previousPageUrl() }}">&laquo; Sebelumnya</a>
         @endif
-        Halaman {{ $paket->currentPage() }} dari {{ $paket->lastPage() }}
+        <span>Halaman {{ $paket->currentPage() }} dari {{ $paket->lastPage() }}</span>
         @if ($paket->nextPageUrl())
             <a href="{{ $paket->nextPageUrl() }}">Berikutnya &raquo;</a>
         @endif
-    </p>
-
-    <p><small>! = status Transit lebih dari 3 hari. ? = berat belum ada.</small></p>
+    </div>
 @endsection

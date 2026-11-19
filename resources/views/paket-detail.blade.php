@@ -2,87 +2,111 @@
 @section('judul', 'Detail Paket')
 
 @section('isi')
-    <h2>Paket {{ $paket->no_resi }}</h2>
+    <h2>Ubah Status Paket {{ $paket->no_resi }}</h2>
 
-    {{-- Langkah status --}}
-    <div class="kartu">
-        @foreach (['diterima', 'transit', 'dikirim', 'terkirim'] as $s)
-            <span style="padding:4px 10px; border-radius:12px; margin-right:6px;
-                {{ $paket->status == $s ? 'background:#1d4ed8;color:white;' : 'background:#e5e7eb;' }}">
-                {{ \App\Models\Paket::STATUS[$s] }}
-            </span>
+    {{-- Alur status: status saat ini berwarna biru --}}
+    <div class="alur">
+        <span class="pil {{ $paket->status == 'diterima' ? 'aktif' : '' }}" style="grid-column:1;grid-row:1">Diterima</span>
+        <span class="panah" style="grid-column:2;grid-row:1">&rarr;</span>
+        <span class="pil {{ $paket->status == 'transit' ? 'aktif' : '' }}" style="grid-column:3;grid-row:1">Transit</span>
+        <span class="panah" style="grid-column:4;grid-row:1">&rarr;</span>
+        <span class="pil {{ $paket->status == 'dikirim' ? 'aktif' : '' }}" style="grid-column:5;grid-row:1">Dikirim</span>
+        <span class="panah" style="grid-column:6;grid-row:1">&rarr;</span>
+        <span class="pil {{ $paket->status == 'terkirim' ? 'aktif' : '' }}" style="grid-column:7;grid-row:1">Terkirim</span>
+
+        <span class="panah" style="grid-column:5;grid-row:2">&darr;</span>
+
+        <span class="catatan-alur" style="grid-row:3">
+            Gagal Kirim kurang dari 2 kali: kirim ulang lewat menu Penugasan Kurir.
+            @if ($paket->status == 'gagal_kirim')
+                <br>(sudah gagal {{ $paket->jumlah_gagal_kirim }}&times;)
+            @endif
+        </span>
+        <span class="pil {{ $paket->status == 'gagal_kirim' ? 'aktif' : '' }}" style="grid-column:5;grid-row:3">Gagal Kirim</span>
+        <span class="panah" style="grid-column:6;grid-row:3">&rarr;</span>
+        <span class="pil {{ $paket->status == 'retur' ? 'aktif' : '' }}" style="grid-column:7;grid-row:3">Retur</span>
+    </div>
+
+    <div class="dua-kolom">
+        <div class="kartu">
+            <h3>Informasi Paket</h3>
+            <table class="info">
+                <tr><td>No. Resi</td><td>{{ $paket->no_resi }}</td></tr>
+                <tr><td>Pengirim</td><td>{{ $paket->pelanggan->nama ?? '-' }}</td></tr>
+                <tr><td>Penerima</td><td>{{ $paket->nama_penerima }}</td></tr>
+                <tr><td>Telepon</td><td>{{ $paket->telepon_penerima }}</td></tr>
+                <tr><td>Alamat</td><td>{{ $paket->alamat_penerima ?? '-' }}</td></tr>
+                <tr><td>Kota tujuan</td><td>{{ $paket->kota_tujuan }} (Zona {{ $paket->zona ?? '-' }})</td></tr>
+                <tr><td>Berat</td><td>{{ $paket->berat_tertagih ? ($paket->berat_tertagih + 0) . ' kg' : '-' }}</td></tr>
+                <tr><td>Ukuran (p x l x t)</td><td>{{ $paket->panjang ? ($paket->panjang + 0) . ' x ' . ($paket->lebar + 0) . ' x ' . ($paket->tinggi + 0) . ' cm' : '-' }}</td></tr>
+                <tr><td>Layanan</td><td>{{ ucfirst($paket->layanan) }}</td></tr>
+                <tr><td>Ongkir</td><td>Rp {{ number_format($paket->ongkir, 0, ',', '.') }}</td></tr>
+                <tr><td>Nilai COD</td><td>{{ $paket->cod ? 'Rp ' . number_format($paket->nilai_cod, 0, ',', '.') : '-' }}</td></tr>
+                <tr><td>Asuransi</td><td>{{ $paket->asuransi ? 'Ya, nilai barang Rp ' . number_format($paket->nilai_barang, 0, ',', '.') : '-' }}</td></tr>
+                <tr><td>Kurir</td><td>{{ $paket->kurir->kode ?? '-' }}</td></tr>
+                <tr><td>Status setor</td><td>{{ $paket->cod ? ($paket->sudahDisetor() ? 'Sudah disetor' : 'Belum disetor') : '-' }}</td></tr>
+            </table>
+        </div>
+
+        <div class="kartu">
+            <h3>Ubah Status</h3>
+
+            @if ($paket->bolehRetur())
+                <p class="petunjuk" style="margin:0 0 12px">Paket sudah gagal 2&times;. Pilihan yang berlaku: <b>Retur</b>.</p>
+            @endif
+
+            <form method="POST" action="/admin/paket/{{ $paket->id }}/status">
+                @csrf
+                <div class="kolom">
+                    <label class="teks">Status baru</label>
+                    <select name="status_baru">
+                        @foreach (\App\Models\Paket::STATUS as $kode => $nama)
+                            @if ($kode != $paket->status)
+                                <option value="{{ $kode }}">{{ $nama }}</option>
+                            @endif
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="kolom">
+                    <label class="teks">Catatan</label>
+                    <textarea name="catatan" rows="3" placeholder="Catatan"></textarea>
+                </div>
+
+                <button class="biru" type="submit">Simpan</button>
+            </form>
+
+            <p class="petunjuk">Untuk menugaskan ke kurir (Dikirim) gunakan menu Penugasan Kurir.</p>
+        </div>
+    </div>
+
+    <h3>Riwayat Status</h3>
+    <table>
+        <tr><th>Waktu</th><th>Status</th><th>Pelaku</th><th>Catatan</th></tr>
+        @foreach ($paket->riwayat as $r)
+            <tr>
+                <td>{{ $r->waktu->format('d M Y H:i') }}</td>
+                <td><span class="lencana s-{{ $r->status_baru }}">{{ \App\Models\Paket::STATUS[$r->status_baru] }}</span></td>
+                <td>{{ $r->pelaku_peran }}{{ $r->pelaku ? ' (' . $r->pelaku->username . ')' : '' }}</td>
+                <td>{{ $r->catatan }}</td>
+            </tr>
         @endforeach
-        @if ($paket->status == 'gagal_kirim' || $paket->status == 'retur')
-            <strong style="color:#b91c1c">{{ $paket->namaStatus() }}</strong>
-            @if ($paket->status == 'gagal_kirim') (gagal {{ $paket->jumlah_gagal_kirim }}×) @endif
-        @endif
-    </div>
-
-    <div class="kartu">
-        <h3>Informasi Paket</h3>
-        <table>
-            <tr><td>Pengirim</td><td>{{ $paket->pelanggan->nama ?? '-' }}</td></tr>
-            <tr><td>Penerima</td><td>{{ $paket->nama_penerima }} ({{ $paket->telepon_penerima }})</td></tr>
-            <tr><td>Alamat</td><td>{{ $paket->alamat_penerima ?? '-' }}</td></tr>
-            <tr><td>Kota tujuan</td><td>{{ $paket->kota_tujuan }} (Zona {{ $paket->zona ?? '-' }})</td></tr>
-            <tr><td>Berat tertagih</td><td>{{ $paket->berat_tertagih ? $paket->berat_tertagih . ' kg' : '-' }}</td></tr>
-            <tr><td>Layanan</td><td>{{ ucfirst($paket->layanan) }}</td></tr>
-            <tr><td>COD</td><td>{{ $paket->cod ? 'Rp ' . number_format($paket->nilai_cod, 0, ',', '.') : 'Tidak' }}</td></tr>
-            <tr><td>Kurir</td><td>{{ $paket->kurir->kode ?? '-' }}</td></tr>
-            <tr><td>Setoran COD</td><td>{{ $paket->cod ? ($paket->sudahDisetor() ? 'Sudah disetor' : 'Belum disetor') : '-' }}</td></tr>
-        </table>
-    </div>
+    </table>
 
     {{-- STRUK: hanya membaca angka yang sudah tersimpan --}}
-    <div class="kartu" id="struk">
+    <div class="kartu" id="struk" style="max-width:520px">
         <h3>Struk</h3>
-        <table>
+        <table class="info">
             <tr><td>No. Resi</td><td>{{ $paket->no_resi }}</td></tr>
             <tr><td>Tanggal</td><td>{{ $paket->tanggal_masuk->format('d-m-Y') }}</td></tr>
             <tr><td>Tarif per kg (saat input)</td><td>Rp {{ number_format($paket->tarif_per_kg_saat_input, 0, ',', '.') }}</td></tr>
             <tr><td>Ongkir</td><td>Rp {{ number_format($paket->ongkir, 0, ',', '.') }}</td></tr>
             <tr><td>Biaya COD</td><td>Rp {{ number_format($paket->biaya_cod, 0, ',', '.') }}</td></tr>
-            <tr><td>Biaya asuransi</td><td>Rp {{ number_format($paket->biaya_asuransi, 0, ',', '.') }}</td></tr>
-            <tr><th>Total</th><th>Rp {{ number_format($paket->totalBayar(), 0, ',', '.') }}</th></tr>
+            @if ($paket->asuransi)
+                <tr><td>Biaya asuransi</td><td>Rp {{ number_format($paket->biaya_asuransi, 0, ',', '.') }}</td></tr>
+            @endif
+            <tr><td><b>Total</b></td><td><b>Rp {{ number_format($paket->totalBayar(), 0, ',', '.') }}</b></td></tr>
         </table>
-        <button class="biru" onclick="window.print()">Cetak Struk</button>
-    </div>
-
-    {{-- Ubah status (diproses di tahap 9) --}}
-    <div class="kartu">
-        <h3>Ubah Status</h3>
-        @if ($paket->bolehRetur())
-            <p><small>Paket sudah gagal 2×. Pilihan yang berlaku: <b>Retur</b>.</small></p>
-        @endif
-        <form method="POST" action="/admin/paket/{{ $paket->id }}/status">
-            @csrf
-            <p>Status baru
-                <select name="status_baru">
-                    @foreach (\App\Models\Paket::NAMA_STATUS as $kode => $nama)
-                        @if ($kode != $paket->status)
-                            <option value="{{ $kode }}">{{ $nama }}</option>
-                        @endif
-                    @endforeach
-                </select>
-            </p>
-            <p>Catatan <input type="text" name="catatan" size="40"></p>
-            <button class="biru" type="submit">Simpan Status</button>
-        </form>
-        <p><small>Untuk menugaskan ke kurir (Dikirim) gunakan menu Penugasan Kurir.</small></p>
-    </div>
-
-    <div class="kartu">
-        <h3>Riwayat Status</h3>
-        <table>
-            <tr><th>Waktu</th><th>Status</th><th>Pelaku</th><th>Catatan</th></tr>
-            @foreach ($paket->riwayat as $r)
-                <tr>
-                    <td>{{ $r->waktu->format('d-m-Y H:i') }}</td>
-                    <td>{{ \App\Models\Paket::NAMA_STATUS[$r->status_baru] }}</td>
-                    <td>{{ $r->pelaku_peran }}{{ $r->pelaku ? ' (' . $r->pelaku->username . ')' : '' }}</td>
-                    <td>{{ $r->catatan }}</td>
-                </tr>
-            @endforeach
-        </table>
+        <p style="margin:14px 0 0"><button class="garis" onclick="window.print()">Cetak Struk</button></p>
     </div>
 @endsection

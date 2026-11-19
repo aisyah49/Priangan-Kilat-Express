@@ -8,7 +8,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Tabel kurir
         Schema::create('kurir', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users');
@@ -18,7 +17,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Tabel pelanggan
         Schema::create('pelanggan', function (Blueprint $table) {
             $table->id();
             $table->string('nama', 100);
@@ -27,7 +25,6 @@ return new class extends Migration
             $table->unique(['nama', 'telepon']);
         });
 
-        // Tabel tarif zona
         Schema::create('tarif_zona', function (Blueprint $table) {
             $table->id();
             $table->unsignedTinyInteger('zona')->unique();
@@ -37,14 +34,12 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Tabel resi harian
         Schema::create('resi_harian', function (Blueprint $table) {
             $table->id();
             $table->date('tanggal')->unique();
             $table->unsignedInteger('nomor_terakhir')->default(0);
         });
 
-        // Tabel paket
         Schema::create('paket', function (Blueprint $table) {
             $table->id();
             $table->string('no_resi', 20)->unique();

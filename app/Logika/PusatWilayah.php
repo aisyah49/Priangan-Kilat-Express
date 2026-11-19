@@ -9,7 +9,6 @@ class PusatWilayah
     private static $ingat = [];
     private static $mati = false;
 
-    // Mengembalikan status ditemukan, di_luar_zona, atau layanan_error.
     public static function cek($kota)
     {
         $kunci = strtolower(trim((string) $kota));
@@ -47,7 +46,6 @@ class PusatWilayah
         }
     }
 
-    // Dipakai proses impor: hasil angka zona atau null.
     public static function cariZona($kota)
     {
         $hasil = self::cek($kota);

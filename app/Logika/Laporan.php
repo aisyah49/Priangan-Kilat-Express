@@ -31,8 +31,8 @@ class Laporan
             ->select(
                 'zona',
                 DB::raw('COALESCE(SUM(ongkir),0) as ongkir'),
-                DB::raw('SUM(biaya_cod) as biaya_cod'),
-                DB::raw('SUM(biaya_asuransi) as biaya_asuransi')
+                DB::raw('COALESCE(SUM(biaya_cod),0) as biaya_cod'),
+                DB::raw('COALESCE(SUM(biaya_asuransi),0) as biaya_asuransi')
             )
             ->groupBy('zona')
             ->orderBy('zona')

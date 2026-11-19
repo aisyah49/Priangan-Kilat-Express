@@ -8,4 +8,9 @@ class TarifZona extends Model
 {
     protected $table   = 'tarif_zona';
     protected $guarded = [];
+
+    public function pengubah()
+    {
+        return $this->belongsTo(User::class, 'diubah_oleh');
+    }
 }

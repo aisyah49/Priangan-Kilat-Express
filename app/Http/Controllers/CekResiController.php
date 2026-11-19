@@ -32,6 +32,12 @@ class CekResiController extends Controller
                     'catatan' => $r->catatan,
                 ];
             }
+
+            $hasil = [
+                'no_resi'  => $paket->no_resi,
+                'telepon'  => $paket->teleponSamar(),
+                'riwayat'  => $riwayat,
+            ];
         }
 
         return view('cek-resi', ['hasil' => $hasil, 'tidakAda' => false, 'dicari' => $dicari]);

@@ -35,7 +35,6 @@ class Paket extends Model
             'terkirim_pada'    => 'datetime',
             'disetor_pada'     => 'datetime',
             'cod'              => 'boolean',
-            'asuransi'         => 'boolean',
             'zona_manual'      => 'boolean',
             'perlu_verifikasi' => 'boolean',
             'diimpor'          => 'boolean',

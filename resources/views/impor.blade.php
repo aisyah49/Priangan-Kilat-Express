@@ -1,45 +1,38 @@
-
 @extends('layout')
 @section('judul', 'Impor Data')
 
 @section('isi')
-    <h2>Impor Data Awal</h2>
+    <h2>Impor Data Awal (CSV)</h2>
 
-    <form method="POST" action="/admin/impor"
-          enctype="multipart/form-data" class="kartu">
+    <form method="POST" action="/admin/impor" enctype="multipart/form-data" class="kartu" style="max-width:640px">
         @csrf
 
-        <h3>1. Data Kurir</h3>
-        <p>
-            Berkas kurir (CSV)
+        <div class="kolom">
+            <label class="teks">1. Data kurir</label>
             <input type="file" name="kurir" accept=".csv,.txt">
-        </p>
+        </div>
 
-        <h3>2. Data Pelanggan</h3>
-        <p>
-            Berkas pelanggan (CSV)
+        <div class="kolom">
+            <label class="teks">2. Data pelanggan</label>
             <input type="file" name="pelanggan" accept=".csv,.txt">
-        </p>
+        </div>
 
-        <h3>3. Data Zona</h3>
-        <p>
-            Berkas zona (CSV)
+        <div class="kolom">
+            <label class="teks">3. Data zona</label>
             <input type="file" name="zona" accept=".csv,.txt">
-        </p>
+        </div>
 
-        <h3>4. Data Paket Histori</h3>
-        <p>
-            Berkas paket histori (CSV)
+        <div class="kolom">
+            <label class="teks">4. Data paket historis</label>
             <input type="file" name="paket_histori" accept=".csv,.txt">
-        </p>
+        </div>
 
-        <h3>5. Data Paket Dikirim</h3>
-        <p>
-            Berkas paket dikirim (CSV)
+        <div class="kolom">
+            <label class="teks">5. Data paket dikirim</label>
             <input type="file" name="paket_dikirim" accept=".csv,.txt">
-        </p>
+        </div>
 
-        <button class="biru" type="submit">Impor Data</button>
+        <button class="biru" type="submit">Impor</button>
     </form>
 
     @if ($hasil)
@@ -55,7 +48,6 @@
                 <th>Dirapikan</th>
                 <th>Dilewati</th>
             </tr>
-
             @foreach ($hasil as $h)
                 <tr>
                     <td>{{ $h[0] }}</td>

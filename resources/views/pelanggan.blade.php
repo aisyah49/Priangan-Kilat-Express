@@ -1,13 +1,25 @@
 @extends('layout')
-@section('judul', 'Ubah Pelanggan')
+@section('judul', $pelanggan->exists ? 'Ubah Pelanggan' : 'Tambah Pelanggan')
 
 @section('isi')
-    <h2>Ubah Pelanggan</h2>
-    <form method="POST" action="/admin/pelanggan/{{ $pelanggan->id }}/ubah">
-        @csrf
-        <p>Nama <input type="text" name="nama" value="{{ old('nama', $pelanggan->nama) }}"></p>
-        <p>Telepon <input type="text" name="telepon" value="{{ old('telepon', $pelanggan->telepon) }}"></p>
-        <button class="biru" type="submit">Simpan</button>
-        <a href="/admin/pelanggan">Batal</a>
-    </form>
+    <h2>{{ $pelanggan->exists ? 'Ubah Pelanggan' : 'Tambah Pelanggan' }}</h2>
+
+    <div class="kartu" style="max-width:560px">
+        <form method="POST" action="{{ $pelanggan->exists ? '/admin/pelanggan/' . $pelanggan->id . '/ubah' : '/admin/pelanggan' }}">
+            @csrf
+
+            <div class="kolom">
+                <label class="teks">Nama</label>
+                <input type="text" name="nama" placeholder="Nama pelanggan" value="{{ old('nama', $pelanggan->nama) }}">
+            </div>
+
+            <div class="kolom">
+                <label class="teks">Telepon</label>
+                <input type="text" name="telepon" placeholder="08xxxxxxxxxx" value="{{ old('telepon', $pelanggan->telepon) }}">
+            </div>
+
+            <button class="biru" type="submit">Simpan</button>
+            <a class="tombol-garis" href="/admin/pelanggan">Batal</a>
+        </form>
+    </div>
 @endsection

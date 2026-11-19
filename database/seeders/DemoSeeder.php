@@ -16,6 +16,12 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
+        foreach (Kurir::with('user')->orderBy('kode')->get() as $k) {
+            if ($k->user->aktif && $k->jumlahDikirim() == 20) {
+                $this->command->info('Kurir ' . $k->kode . ' sudah membawa 20 paket Dikirim. Tidak ada yang ditambah.');
+                return;
+            }
+        }
         $kurir = null;
         foreach (Kurir::with('user')->orderBy('kode')->get() as $k) {
             if ($k->user->aktif && $k ->jumlahDikirim() < 20) {
@@ -57,7 +63,6 @@ class DemoSeeder extends Seeder
                 'telepon_penerima' => '081200000' . substr($nomor, -3),
                 'kota_tujuan' => 'Bandung',
                 'zona' => 1,
-                //'zona_aktual' => 1,
                 'berat_tertagih' => $hitung['berat_tertagih'],
                 'layanan' => 'reguler',
                 'tarif_per_kg_saat_input' => $tarif,

@@ -17,6 +17,11 @@ class PelangganController extends Controller
         ]);
     }
     
+    public function formBaru()
+    {
+        return view('pelanggan', ['pelanggan' => new Pelanggan()]);
+    }
+
     public function simpan(Request $request)
     {
         $nama = Str::title(trim($request->nama));
@@ -36,7 +41,7 @@ class PelangganController extends Controller
         }
 
         Pelanggan::create(['nama' => $nama, 'telepon' => $telepon]);
-        return back()->with('sukses', 'Pelanggan berhasil ditambahkan.');
+        return redirect('/admin/pelanggan')->with('sukses', 'Pelanggan berhasil ditambahkan.');
     }
 
     public function formUbah($id)

@@ -105,6 +105,52 @@ class UbahStatus
         ]);
     }
 
+    public static function tugaskan($ids, $kurirId, $pelaku)
+    {
+        $pesanTolak = 'Penugasan ditolak: kurir nonaktif atau jumlah paket Dikirim melebihi 20.';
+
+        DB::beginTransaction();
+
+        $kurir = Kurir::with('user')->where('id', $kurirId)->lockForUpdate()->first();
+
+        if ($kurir == null) {
+            return self::tolak('Pilih kurir terlebih dahulu.');
+        }
+
+        if (!$kurir->user->aktif) {
+            return self::tolak($pesanTolak);
+        }
+
+        $ids = array_values(array_unique($ids));
+        $daftarPaket = Paket::whereIn('id', $ids)->lockForUpdate()->get();
+
+        if ($daftarPaket->count() != count($ids)) {
+            return self::tolak('Ada paket yang tidak ditemukan.');
+        }
+
+        foreach ($daftarPaket as $paket) {
+            if (!in_array('dikirim', Paket::STATUS_BERIKUTNYA[$paket->status])) {
+                return self::tolak('Paket ' . $paket->no_resi . ' tidak bisa ditugaskan dari status ' . Paket::STATUS[$paket->status] . '.');
+            }
+
+            if ($paket->status == 'gagal_kirim' && $paket->jumlah_gagal_kirim >= 2) {
+                return self::tolak('Paket ' . $paket->no_resi . ' sudah gagal dikirim 2 kali dan hanya bisa diretur.');
+            }
+        }
+
+        if ($kurir->jumlahDikirim() + $daftarPaket->count() > $kurir->batas_paket) {
+            return self::tolak($pesanTolak);
+        }
+
+        foreach ($daftarPaket as $paket) {
+            self::terapkan($paket, 'dikirim', $pelaku, 'Ditugaskan ke kurir ' . $kurir->kode, $kurir->id);
+        }
+
+        DB::commit();
+
+        return null;
+    }
+
     private static function tolak($pesan)
     {
         DB::rollBack();

@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Logika;
@@ -129,6 +128,22 @@ class ImporData
         return isset(Paket::STATUS[$status]) ? $status : 'diterima';
     }
 
+    private static function kurirPenuh($kurir, $kecualiResi = null)
+    {
+        if (!$kurir) {
+            return false;
+        }
+
+        $batas = $kurir->batas_paket ?: 20;
+
+        $query = Paket::where('kurir_id', $kurir->id)->where('status', 'dikirim');
+        if ($kecualiResi) {
+            $query->where('no_resi', '!=', $kecualiResi);
+        }
+
+        return $query->count() >= $batas;
+    }
+
     private static function hitungBiaya($berat, $zona, $layanan, $nilaiCod = 0)
     {
         $tarifZona = TarifZona::where('zona', $zona)->first();
@@ -146,8 +161,7 @@ class ImporData
             0,
             $tarif,
             $layanan,
-            (int) $nilaiCod,
-            0
+            (int) $nilaiCod
         );
 
         return [
@@ -428,6 +442,14 @@ class ImporData
                 strtoupper(self::ambil($b, 'kurir'))
             )->first();
 
+            $catatanRiwayat = 'Data awal (diimpor)';
+            if ($status == 'dikirim' && self::kurirPenuh($kurir, $resi)) {
+                $status = 'transit';
+                $kurir = null;
+                $catatanRiwayat = 'Data awal (diimpor), dikembalikan ke Transit karena kurir sudah maksimal 20 paket';
+                $s['verifikasi']++; 
+            }
+
             $pengirimNama = Str::title(self::ambil($b, 'pengirim'));
 
             $pengirim = $pengirimNama != ''
@@ -479,7 +501,7 @@ class ImporData
                     'status_baru' => $status,
                     'pelaku_id' => null,
                     'pelaku_peran' => 'Admin',
-                    'catatan' => 'Data awal (diimpor)',
+                    'catatan' => $catatanRiwayat,
                 ]);
             }
 
@@ -544,6 +566,13 @@ class ImporData
                 $s['dirapikan']++;
             }
 
+            $penuh = self::kurirPenuh($kurir);
+            $statusImpor = $penuh ? 'transit' : 'dikirim';
+
+            if ($penuh) {
+                $s['verifikasi']++;   
+            }
+
             $resi = BuatResi::baru();
 
             $paket = Paket::create([
@@ -566,11 +595,8 @@ class ImporData
                 'cod' => false,
                 'nilai_cod' => 0,
                 'biaya_cod' => 0,
-                'asuransi' => false,
-                'nilai_barang' => null,
-                'biaya_asuransi' => 0,
-                'status' => 'dikirim',
-                'kurir_id' => $kurir->id,
+                'status' => $statusImpor,
+                'kurir_id' => $penuh ? null : $kurir->id,
                 'diimpor' => true,
             ]);
 
@@ -578,10 +604,12 @@ class ImporData
                 'paket_id' => $paket->id,
                 'waktu' => now(),
                 'status_lama' => null,
-                'status_baru' => 'dikirim',
+                'status_baru' => $statusImpor,
                 'pelaku_id' => null,
                 'pelaku_peran' => 'Admin',
-                'catatan' => 'Paket dikirim (diimpor)',
+                'catatan' => $penuh
+                    ? 'Diimpor sebagai Transit (kurir ' . $kodeKurir . ' sudah maksimal 20 paket)'
+                    : 'Paket dikirim (diimpor)',
             ]);
 
             $s['diimpor']++;

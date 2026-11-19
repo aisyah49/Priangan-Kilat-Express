@@ -1,4 +1,3 @@
-
 @extends('layout')
 @section('judul', 'Data Kurir')
 
@@ -7,7 +6,7 @@
 
     <table>
         <tr>
-            <th>Kode</th>
+            <th>Kode Kurir</th>
             <th>Nama</th>
             <th>Telepon</th>
             <th>Status</th>
@@ -21,31 +20,25 @@
                 <td>{{ $k->kode }}</td>
                 <td>{{ $k->user->nama }}</td>
                 <td>{{ $k->telepon }}</td>
-                <td>{{ $k->user->aktif ? 'Aktif' : 'Nonaktif' }}</td>
+                <td><span class="lencana {{ $k->user->aktif ? 'ok' : 'mati' }}">{{ $k->user->aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
 
                 @if ($bolehUbah)
-                    <td>
+                    <td class="aksi">
                         <a href="/admin/kurir/{{ $k->id }}/ubah">Ubah</a>
 
                         @if ($k->user->aktif)
-                            <form method="POST"
-                                action="/admin/kurir/{{ $k->id }}/nonaktifkan"
-                                style="display:inline">
+                            <form method="POST" action="/admin/kurir/{{ $k->id }}/nonaktifkan">
                                 @csrf
-                                <button class="merah" type="submit">
-                                    Nonaktifkan
-                                </button>
+                                <button class="link" type="submit">Nonaktifkan</button>
                             </form>
                         @else
-                            <form method="POST"
-                                action="/admin/kurir/{{ $k->id }}/aktifkan"
-                                style="display:inline">
+                            <form method="POST" action="/admin/kurir/{{ $k->id }}/aktifkan">
                                 @csrf
-                                <button class="biru" type="submit">
-                                    Aktifkan
-                                </button>
+                                <button class="link" type="submit">Aktifkan</button>
                             </form>
                         @endif
+
+                        <a href="#reset-password" onclick="document.getElementById('reset-kurir').value='{{ $k->id }}'">Reset Password</a>
                     </td>
                 @endif
             </tr>
@@ -53,70 +46,62 @@
     </table>
 
     @if ($bolehUbah)
-        <div class="kartu">
-            <h3>Tambah Kurir</h3>
+        <div class="dua-kolom">
+            <div class="kartu">
+                <h3>Tambah Kurir</h3>
 
-            <form method="POST" action="/admin/kurir">
-                @csrf
+                <form method="POST" action="/admin/kurir">
+                    @csrf
+                    <div class="baris">
+                        <div class="kolom">
+                            <label class="teks">Kode kurir</label>
+                            <input type="text" name="kode" placeholder="KUR-06" value="{{ old('kode') }}">
+                        </div>
+                        <div class="kolom">
+                            <label class="teks">Telepon</label>
+                            <input type="text" name="telepon" placeholder="08xxxxxxxxxx" value="{{ old('telepon') }}">
+                        </div>
+                    </div>
 
-                <p>
-                    Kode kurir
-                    <input type="text" name="kode"
-                        placeholder="KUR-06"
-                        value="{{ old('kode') }}">
-                </p>
+                    <div class="kolom">
+                        <label class="teks">Nama</label>
+                        <input type="text" name="nama" placeholder="Nama lengkap" value="{{ old('nama') }}">
+                    </div>
 
-                <p>
-                    Nama
-                    <input type="text" name="nama"
-                        value="{{ old('nama') }}">
-                </p>
+                    <div class="kolom">
+                        <label class="teks">Password sementara</label>
+                        <input type="password" name="password_sementara" placeholder="Minimal 8 karakter">
+                    </div>
 
-                <p>
-                    Telepon
-                    <input type="text" name="telepon"
-                        value="{{ old('telepon') }}">
-                </p>
+                    <button class="biru" type="submit">Simpan</button>
+                </form>
+            </div>
 
-                <p>
-                    Password sementara
-                    <input type="password" name="password_sementara">
-                </p>
+            <div class="kartu" id="reset-password">
+                <h3>Reset Password Kurir</h3>
 
-                <button class="biru" type="submit">
-                    Simpan Kurir
-                </button>
-            </form>
+                <form method="POST" action="/admin/kurir/reset-password">
+                    @csrf
+                    <div class="kolom">
+                        <label class="teks">Kode kurir</label>
+                        <select name="kurir_id" id="reset-kurir">
+                            <option value="">Pilih kurir</option>
+                            @foreach ($kurir as $k)
+                                <option value="{{ $k->id }}">{{ $k->kode }} - {{ $k->user->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="kolom">
+                        <label class="teks">Password sementara</label>
+                        <input type="password" name="password_sementara" placeholder="Minimal 8 karakter">
+                    </div>
+
+                    <button class="biru" type="submit">Simpan</button>
+                </form>
+            </div>
         </div>
 
-        <div class="kartu">
-            <h3>Reset Password Kurir</h3>
-
-            <form method="POST" action="/admin/kurir/reset-password">
-                @csrf
-
-                <p>
-                    Kurir
-                    <select name="kurir_id">
-                        <option value="">-- pilih --</option>
-
-                        @foreach ($kurir as $k)
-                            <option value="{{ $k->id }}">
-                                {{ $k->kode }} - {{ $k->user->nama }}
-                            </option>
-                        @endforeach
-                    </select>
-                </p>
-
-                <p>
-                    Password sementara baru
-                    <input type="password" name="password_sementara">
-                </p>
-
-                <button class="biru" type="submit">
-                    Reset
-                </button>
-            </form>
-        </div>
+        <div class="catatan">Kurir yang masih membawa paket Dikirim tidak dapat dinonaktifkan.</div>
     @endif
 @endsection

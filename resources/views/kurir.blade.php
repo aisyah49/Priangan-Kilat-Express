@@ -1,31 +1,30 @@
-
 @extends('layout')
 @section('judul', 'Ubah Kurir')
 
 @section('isi')
     <h2>Ubah Kurir {{ $kurir->kode }}</h2>
 
-    <form method="POST" action="/admin/kurir/{{ $kurir->id }}/ubah">
-        @csrf
+    <div class="kartu" style="max-width:560px">
+        <form method="POST" action="/admin/kurir/{{ $kurir->id }}/ubah">
+            @csrf
 
-        <p>
-            Kode kurir
-            <input type="text" value="{{ $kurir->kode }}" disabled>
-        </p>
+            <div class="kolom">
+                <label class="teks">Kode kurir</label>
+                <input type="text" value="{{ $kurir->kode }}" disabled>
+            </div>
 
-        <p>
-            Nama
-            <input type="text" name="nama"
-                value="{{ old('nama', $kurir->user->nama) }}">
-        </p>
+            <div class="kolom">
+                <label class="teks">Nama</label>
+                <input type="text" name="nama" value="{{ old('nama', $kurir->user->nama) }}">
+            </div>
 
-        <p>
-            Telepon
-            <input type="text" name="telepon"
-                value="{{ old('telepon', $kurir->telepon) }}">
-        </p>
+            <div class="kolom">
+                <label class="teks">Telepon</label>
+                <input type="text" name="telepon" value="{{ old('telepon', $kurir->telepon) }}">
+            </div>
 
-        <button class="biru" type="submit">Simpan</button>
-        <a href="/admin/kurir">Batal</a>
-    </form>
+            <button class="biru" type="submit">Simpan</button>
+            <a class="tombol-garis" href="/admin/kurir">Batal</a>
+        </form>
+    </div>
 @endsection

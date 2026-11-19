@@ -26,7 +26,6 @@ class LoginController extends Controller
 
         $user = User::where('username', $username)->first();
 
-        //username tidak ada, atau password tidak cocok
         if ($user == null || !Hash::check($password, $user->password)) {
             return back()->with('error', 'Username atau password salah.')
                          ->withInput(['username' => $username]);
@@ -43,7 +42,7 @@ class LoginController extends Controller
         if ($user->user == 'Admin') {
             return redirect('/admin/paket');
         }
-        return redirect('/manajer/data');
+        return redirect('/manajer/dashboard');
     }
 
     public function keluar(Request $request)

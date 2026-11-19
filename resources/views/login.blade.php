@@ -4,34 +4,42 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login - Priangan Kilat Express</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #f3f4f6; display: flex; justify-content: center; padding-top: 80px; }
-        .kotak { background: white; padding: 30px; width: 320px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
-        h2 { margin-top: 0; text-align: center; }
-        label { display: block; margin-top: 12px; }
-        input { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; }
-        button { width: 100%; padding: 10px; margin-top: 18px; background: #1d4ed8; color: white; border: 0; border-radius: 4px; cursor: pointer; }
-        .error { background: #fee2e2; color: #991b1b; padding: 8px; border-radius: 4px; margin-bottom: 8px; }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
-    <div class="kotak">
-        <h2>Priangan Kilat Express</h2>
+    <div class="bar-atas">
+        <span class="merek">
+            <img src="{{ asset('img/logo.png') }}" alt="Logo">
+            <strong>Priangan Kilat Express</strong>
+        </span>
+    </div>
 
-        @if (session('error'))
-            <div class="error">{{ session('error') }}</div>
-        @endif
+    <div class="tengah">
+        <div class="kartu login">
+            <img class="logo-besar" src="{{ asset('img/logo.png') }}" alt="Logo">
+            <h1>Priangan Kilat Express</h1>
 
-        <form method="POST" action="/login">
-            @csrf
-            <label>Username</label>
-            <input type="text" name="username" value="{{ old('username') }}" autofocus>
+            @if (session('error'))
+                <div class="error" style="text-align:left">{{ session('error') }}</div>
+            @endif
 
-            <label>Password</label>
-            <input type="password" name="password">
+            <form method="POST" action="/login">
+                @csrf
+                <div class="kolom">
+                    <label class="teks">Username</label>
+                    <input type="text" name="username" placeholder="Masukkan username" value="{{ old('username') }}" autofocus>
+                </div>
 
-            <button type="submit">Masuk</button>
-        </form>
+                <div class="kolom">
+                    <label class="teks">Password</label>
+                    <input type="password" name="password" placeholder="Masukkan password">
+                </div>
+
+                <button class="biru" type="submit">Masuk</button>
+            </form>
+
+            <p style="margin:18px 0 0">Pelanggan? <a href="/cek-resi">Cek Resi di sini</a></p>
+        </div>
     </div>
 </body>
 </html>

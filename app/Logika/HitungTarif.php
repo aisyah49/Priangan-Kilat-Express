@@ -4,7 +4,7 @@ namespace App\Logika;
 
 class HitungTarif
 {
-    public static function hitung($beratAktual, $panjang, $lebar, $tinggi, $tarifPerKg, $layanan, $nilaiCod, $nilaiBarang)
+    public static function hitung($beratAktual, $panjang, $lebar, $tinggi, $tarifPerKg, $layanan, $nilaiCod, $nilaiBarang = 0)
     {
         $volumetrik = 0;
         if ($panjang > 0 && $lebar > 0 && $tinggi > 0) {
@@ -13,8 +13,12 @@ class HitungTarif
 
         $dipakai = max($beratAktual, $volumetrik);
 
-        $tertagih = round($dipakai, 2);
-        $ongkir = (int) round($tertagih * $tarifPerKg);
+        $tertagih = (int) ceil(round($dipakai, 4));
+        if ($tertagih < 1) {
+            $tertagih = 1;
+        }
+
+        $ongkir = $tertagih * $tarifPerKg;
         if ($layanan == 'express') {
             $ongkir = (int) round($ongkir * 1.5);
         }

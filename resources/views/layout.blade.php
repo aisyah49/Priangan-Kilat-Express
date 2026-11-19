@@ -4,69 +4,65 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('judul') - Priangan Kilat Express</title>
-    <style>
-        body { margin: 0; font-family: Arial, sans-serif; background: #f3f4f6; }
-        .atas { background: #1d4ed8; color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
-        .atas form { margin: 0; }
-        .atas button { background: white; color: #1d4ed8; border: 0; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
-        .isi { display: flex; }
-        .menu { width: 220px; background: white; min-height: calc(100vh - 52px); padding: 10px 0; }
-        .menu a { display: block; padding: 10px 20px; color: #111; text-decoration: none; }
-        .menu a:hover { background: #e5e7eb; }
-        .konten { flex: 1; padding: 20px; }
-        .error { background: #fee2e2; color: #991b1b; padding: 8px; border-radius: 4px; margin-bottom: 10px; }
-        .sukses { background: #dcfce7; color: #166534; padding: 8px; border-radius: 4px; margin-bottom: 10px; }
-        table { border-collapse: collapse; width: 100%; background: white; }
-        th, td { border: 1px solid #d1d5db; padding: 6px 8px; text-align: left; }
-        th { background: #e5e7eb; }
-        .kartu { background: white; padding: 16px; border-radius: 6px; margin-bottom: 16px; }
-        input, select { padding: 6px; }
-        button.biru { background: #1d4ed8; color: white; border: 0; padding: 7px 14px; border-radius: 4px; cursor: pointer; }
-        button.merah { background: #b91c1c; color: white; border: 0; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
-    <div class="atas">
-        <strong>Priangan Kilat Express</strong>
-        <div>
-            {{ auth()->user()->nama }} ({{ auth()->user()->user }})
-            <form method="POST" action="/logout" style="display:inline">
+    @php
+        $pengguna = auth()->user();
+        $admin = $pengguna->user == 'Admin';
+        $peran = $admin ? 'Admin' : 'Manajer';
+        $on = fn ($pola) => request()->is($pola);
+    @endphp
+
+    <div class="bar-atas">
+        <a class="merek" href="/">
+            <img src="{{ asset('img/logo.png') }}" alt="Logo">
+            <strong>Priangan Kilat Express</strong>
+        </a>
+
+        <div class="pengguna">
+            <span class="avatar">{{ strtoupper(substr($peran, 0, 1)) }}</span>
+            <span class="nama">{{ $peran }}</span>
+            <form method="POST" action="/logout">
                 @csrf
-                <button type="submit">Keluar</button>
+                <button class="btn-keluar" type="submit">Keluar</button>
             </form>
         </div>
     </div>
 
     <div class="isi">
         <div class="menu">
-            @if (auth()->user()->user == 'Admin')
-                <a href="/admin/paket">Daftar Paket</a>
-                <a href="/admin/paket/baru">Input Paket</a>
-                <a href="/admin/penugasan">Penugasan Kurir</a>
-                <a href="/admin/setoran-cod">Setoran COD</a>
-                <a href="/admin/pelanggan">Data Pelanggan</a>
-                <a href="/admin/kurir">Data Kurir</a>
-                <a href="/admin/impor">Impor Data</a>
-                <a href="/admin/tarif">Tarif Zona</a>
+            @if ($admin)
+                <a href="/admin/paket" class="{{ ($on('admin/paket') || ($on('admin/paket/*') && !$on('admin/paket/baru'))) ? 'aktif' : '' }}">Daftar Paket</a>
+                <a href="/admin/paket/baru" class="{{ $on('admin/paket/baru') ? 'aktif' : '' }}">Input Paket</a>
+                <a href="/admin/penugasan" class="{{ $on('admin/penugasan*') ? 'aktif' : '' }}">Penugasan Kurir</a>
+                <a href="/admin/setoran-cod" class="{{ $on('admin/setoran-cod*') ? 'aktif' : '' }}">Setoran COD</a>
+                <a href="/admin/pelanggan" class="{{ $on('admin/pelanggan*') ? 'aktif' : '' }}">Data Pelanggan</a>
+                <a href="/admin/kurir" class="{{ $on('admin/kurir*') ? 'aktif' : '' }}">Data Kurir</a>
+                <a href="/admin/impor" class="{{ $on('admin/impor*') ? 'aktif' : '' }}">Impor Data</a>
+                <a href="/admin/tarif" class="{{ $on('admin/tarif*') ? 'aktif' : '' }}">Tarif Zona</a>
+            @else
+                <a href="/manajer/dashboard" class="{{ $on('manajer/dashboard*') ? 'aktif' : '' }}">Dashboard</a>
+                <a href="/manajer/laporan" class="{{ $on('manajer/laporan*') ? 'aktif' : '' }}">Laporan</a>
+                <a href="/manajer/pelanggan" class="{{ $on('manajer/pelanggan*') ? 'aktif' : '' }}">Data Pelanggan</a>
+                <a href="/manajer/kurir" class="{{ $on('manajer/kurir*') ? 'aktif' : '' }}">Data Kurir</a>
+                <a href="/manajer/performa-kurir" class="{{ $on('manajer/performa-kurir*') ? 'aktif' : '' }}">Performa Kurir</a>
+                <a href="/manajer/tarif" class="{{ $on('manajer/tarif*') ? 'aktif' : '' }}">Tarif Zona</a>
             @endif
 
-            @if (auth()->user()->user == 'Manager')
-                <a href="/manajer/data">Data Pelanggan</a>
-                <a href="/manajer/kurir">Data Kurir</a>
-                <a href="/manajer/tarif">Tarif Zona</a>
-                <a href="/manajer/laporan">Laporan</a>
-                <a href="/manajer/performa-kurir">Performa Kurir</a>
-            @endif
-
-            <a href="/akun">Akun Saya</a>
+            <a href="/akun" class="{{ $on('akun*') ? 'aktif' : '' }}">Akun Saya</a>
         </div>
 
         <div class="konten">
-            @if (session('error'))
-                <div class="error">{{ session('error') }}</div>
-            @endif
-            @if (session('sukses'))
-                <div class="sukses">{{ session('sukses') }}</div>
+            {{-- Halaman yang menaruh pesan di tempat sendiri (Input Paket) mengisi section 'pesan-sendiri' --}}
+            @hasSection('pesan-sendiri')
+            @else
+                @if (session('error'))
+                    <div class="error">{{ session('error') }}</div>
+                @endif
+                @if (session('sukses'))
+                    <div class="sukses">{{ session('sukses') }}</div>
+                @endif
             @endif
 
             @yield('isi')

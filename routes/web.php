@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\CekResiController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KurirController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\LoginController;
@@ -23,7 +24,7 @@ Route::get('/', function () {
         return redirect('/admin/paket');
     }
 
-    return redirect('/manajer/kurir');
+    return redirect('/manajer/dashboard');
 });
 
 Route::get('/login', [LoginController::class, 'tampil'])->name('login');
@@ -36,6 +37,7 @@ Route::get('/cek-resi', [CekResiController::class, 'tampil']);
 
 Route::middleware(['auth', 'user:Admin'])->group(function () {
     Route::get('/admin/pelanggan', [PelangganController::class, 'index']);
+    Route::get('/admin/pelanggan/baru', [PelangganController::class, 'formBaru']);
     Route::post('/admin/pelanggan', [PelangganController::class, 'simpan']);
     Route::get('/admin/pelanggan/{id}/ubah', [PelangganController::class, 'formUbah']);
     Route::post('/admin/pelanggan/{id}/ubah', [PelangganController::class, 'ubah']);
@@ -68,6 +70,7 @@ Route::middleware(['auth', 'user:Admin'])->group(function () {
 });
 
 Route::middleware(['auth', 'user:Manager'])->group(function () {
+    Route::get('/manajer/dashboard', [DashboardController::class, 'tampil']);
     Route::get('/manajer/kurir', [KurirController::class, 'index']);
     Route::get('/manajer/pelanggan', [PelangganController::class, 'index']);
     Route::get('/manajer/tarif', [TarifController::class, 'tampil']);
