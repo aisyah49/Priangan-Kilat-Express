@@ -2,7 +2,6 @@
 @section('judul', 'Performa Kurir')
 
 @section('isi')
-    <h2>Performa Kurir</h2>
 
     <table class="otomatis" style="min-width:640px">
         <tr>

@@ -43,10 +43,9 @@
                 <a href="/admin/tarif" class="{{ $on('admin/tarif*') ? 'aktif' : '' }}">Tarif Zona</a>
             @else
                 <a href="/manajer/dashboard" class="{{ $on('manajer/dashboard*') ? 'aktif' : '' }}">Dashboard</a>
-                <a href="/manajer/laporan" class="{{ $on('manajer/laporan*') ? 'aktif' : '' }}">Laporan</a>
+                <a href="/manajer/laporan" class="{{ ($on('manajer/laporan*') || $on('manajer/performa-kurir*')) ? 'aktif' : '' }}">Laporan</a>
                 <a href="/manajer/pelanggan" class="{{ $on('manajer/pelanggan*') ? 'aktif' : '' }}">Data Pelanggan</a>
                 <a href="/manajer/kurir" class="{{ $on('manajer/kurir*') ? 'aktif' : '' }}">Data Kurir</a>
-                <a href="/manajer/performa-kurir" class="{{ $on('manajer/performa-kurir*') ? 'aktif' : '' }}">Performa Kurir</a>
                 <a href="/manajer/tarif" class="{{ $on('manajer/tarif*') ? 'aktif' : '' }}">Tarif Zona</a>
             @endif
 
@@ -63,6 +62,15 @@
                 @if (session('sukses'))
                     <div class="sukses">{{ session('sukses') }}</div>
                 @endif
+            @endif
+
+            @if ($on('manajer/laporan*') || $on('manajer/performa-kurir*'))
+                <h2>Laporan</h2>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+                    <a class="{{ $on('manajer/laporan') ? 'tombol' : 'tombol-garis' }}" href="/manajer/laporan">Pengiriman dan Pendapatan</a>
+                    <a class="{{ $on('manajer/laporan/cod') ? 'tombol' : 'tombol-garis' }}" href="/manajer/laporan/cod">Rekap COD</a>
+                    <a class="{{ $on('manajer/performa-kurir') ? 'tombol' : 'tombol-garis' }}" href="/manajer/performa-kurir">Performa Kurir</a>
+                </div>
             @endif
 
             @yield('isi')

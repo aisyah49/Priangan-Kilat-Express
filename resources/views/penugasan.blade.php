@@ -129,7 +129,12 @@
                     <td>{{ $p->nama_penerima }}</td>
                     <td>{{ $p->telepon_penerima }}</td>
                     <td>{{ $p->kota_tujuan }}</td>
-                    <td><span class="lencana s-{{ $p->status }}">{{ $p->status() }}</span></td>
+                    <td>
+                        <span class="lencana s-{{ $p->status }}">{{ $p->status() }}</span>
+                        @if ($p->tertahan())
+                            <br><span class="lencana s-gagal_kirim" style="margin-top:4px">Tertahan {{ $p->hariTertahan() }} hari</span>
+                        @endif
+                    </td>
                     <td>{{ $p->jumlah_gagal_kirim }}&times;</td>
                 </tr>
             @endforeach

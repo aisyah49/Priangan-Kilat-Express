@@ -43,6 +43,9 @@
                 <tr><td>Ongkir</td><td>Rp {{ number_format($paket->ongkir, 0, ',', '.') }}</td></tr>
                 <tr><td>Nilai COD</td><td>{{ $paket->cod ? 'Rp ' . number_format($paket->nilai_cod, 0, ',', '.') : '-' }}</td></tr>
                 <tr><td>Asuransi</td><td>{{ $paket->asuransi ? 'Ya, nilai barang Rp ' . number_format($paket->nilai_barang, 0, ',', '.') : '-' }}</td></tr>
+                @if ($paket->tertahan())
+                    <tr><td>Peringatan</td><td><span class="lencana s-gagal_kirim">Tertahan {{ $paket->hariTertahan() }} hari di Transit</span></td></tr>
+                @endif
                 <tr><td>Kurir</td><td>{{ $paket->kurir->kode ?? '-' }}</td></tr>
                 <tr><td>Status setor</td><td>{{ $paket->cod ? ($paket->sudahDisetor() ? 'Sudah disetor' : 'Belum disetor') : '-' }}</td></tr>
             </table>
@@ -76,7 +79,29 @@
                 <button class="biru" type="submit">Simpan</button>
             </form>
 
-            <p class="petunjuk">Untuk menugaskan ke kurir (Dikirim) gunakan menu Penugasan Kurir.</p>
+            @if ($paket->status == 'transit' || ($paket->status == 'gagal_kirim' && $paket->bolehKirimUlang()))
+                <hr style="border:0;border-top:1px solid #e8eef8;margin:18px 0">
+                <h3>Tugaskan ke Kurir</h3>
+                <form method="POST" action="/admin/penugasan">
+                    @csrf
+                    <input type="hidden" name="paket_id[]" value="{{ $paket->id }}">
+                    <div class="kolom">
+                        <label class="teks">Pilih kurir</label>
+                        <select name="kurir_id">
+                            <option value="">Pilih kurir</option>
+                            @foreach ($daftarKurir as $k)
+                                <option value="{{ $k->id }}" {{ $k->dikirim >= $k->batas ? 'disabled' : '' }}>
+                                    {{ $k->kode }} - {{ $k->user->nama }} ({{ $k->dikirim }}/{{ $k->batas }}){{ $k->dikirim >= $k->batas ? ' - penuh' : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button class="biru" type="submit">Tugaskan Kurir</button>
+                </form>
+                <p class="petunjuk">Status paket akan menjadi Dikirim. Untuk menugaskan banyak paket sekaligus, gunakan menu Penugasan Kurir.</p>
+            @else
+                <p class="petunjuk">Penugasan ke kurir dilakukan saat paket berstatus Transit (atau Gagal Kirim kurang dari 2 kali).</p>
+            @endif
         </div>
     </div>
 

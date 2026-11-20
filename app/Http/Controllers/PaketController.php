@@ -7,6 +7,7 @@ use App\Logika\HitungTarif;
 use App\Logika\PusatWilayah;
 use App\Logika\Telepon;
 use App\Logika\UbahStatus;
+use App\Models\Kurir;
 use App\Models\Paket;
 use App\Models\PaketRiwayat;
 use App\Models\Pelanggan;
@@ -31,37 +32,46 @@ class PaketController extends Controller
         $kota = trim((string) $request->kota_tujuan);
 
         if ($kota == '') {
-            return back()
-                ->withInput()
-                ->with('zona_info', 'Isi kota tujuan terlebih dahulu.');
-        }
+            $hasil = ['status' => 'kosong', 'pesan' => 'Isi kota tujuan terlebih dahulu.'];
+        } else {
+            $cek = PusatWilayah::cek($kota);
 
-        $cek = PusatWilayah::cek($kota);
-
-        $input = $request->except('_token');
-
-        if ($cek['status'] != 'ditemukan') {
-            $input['zona_manual'] = '1';
-
-            if ($cek['status'] == 'layanan_error') {
-                $pesan = 'Layanan wilayah tidak dapat dihubungi (periksa .env, API key, atau internet). Silakan pilih zona secara manual.';
+            if ($cek['status'] == 'ditemukan') {
+                $tarif = TarifZona::where('zona', $cek['zona'])->first();
+                $hasil = [
+                    'status'    => 'ditemukan',
+                    'zona'      => $cek['zona'],
+                    'nama_zona' => $tarif->nama_zona ?? '',
+                    'pesan'     => 'Kota ' . $kota . ' ditemukan. Zona otomatis: Zona ' . $cek['zona'] . '.',
+                ];
+            } elseif ($cek['status'] == 'layanan_error') {
+                $hasil = [
+                    'status' => 'layanan_error',
+                    'pesan'  => 'Layanan wilayah tidak dapat dihubungi (periksa .env, API key, atau internet). Silakan isi zona manual.',
+                ];
             } else {
-                $pesan = 'Kota tidak dikenali atau berada di luar cakupan layanan. Silakan pilih zona secara manual.';
+                $hasil = [
+                    'status' => 'di_luar_zona',
+                    'pesan'  => 'Kota tidak dikenali atau di luar cakupan layanan. Silakan isi zona manual.',
+                ];
             }
-
-            return back()
-                ->withInput($input)
-                ->with('zona_info', $pesan);
         }
 
-        $zona = $cek['zona'];
+        // Dipanggil dari halaman Input Paket tanpa pindah halaman
+        if ($request->expectsJson()) {
+            return response()->json($hasil);
+        }
 
-        $input['zona'] = (string) $zona;
-        $input['zona_manual'] = '0';
+        // Cadangan bila JavaScript mati: kembali ke form seperti dulu
+        $input = $request->except('_token');
+        if ($hasil['status'] == 'ditemukan') {
+            $input['zona'] = (string) $hasil['zona'];
+            $input['zona_manual'] = '0';
+        } elseif ($hasil['status'] != 'kosong') {
+            $input['zona_manual'] = '1';
+        }
 
-        return back()
-            ->withInput($input)
-            ->with('zona_info', 'Kota ' . $kota . ' berhasil ditemukan. Zona otomatis: Zona ' . $zona . '.');
+        return back()->withInput($input)->with('zona_info', $hasil['pesan']);
     }
 
     public function hitung(Request $request)
@@ -175,6 +185,7 @@ class PaketController extends Controller
             return ['error' => 'Pilih layanan Reguler atau Express.'];
         }
 
+        // ukuran (opsional, O1): boleh dikosongkan
         $ukuran = [];
         foreach (['panjang', 'lebar', 'tinggi'] as $sisi) {
             $nilai = str_replace(',', '.', trim((string) $request->$sisi));
@@ -299,7 +310,19 @@ class PaketController extends Controller
             ->where('no_resi', $noResi)
             ->firstOrFail();
 
-        return view('paket-detail', ['paket' => $paket]);
+        // Daftar kurir aktif untuk tombol "Tugaskan Kurir" (hanya bila paket siap ditugaskan)
+        $daftarKurir = collect();
+        if ($paket->status == 'transit' || ($paket->status == 'gagal_kirim' && $paket->bolehKirimUlang())) {
+            $daftarKurir = Kurir::with('user')->orderBy('kode')->get()->filter(function ($k) {
+                return $k->user && $k->user->aktif;
+            });
+            foreach ($daftarKurir as $k) {
+                $k->dikirim = $k->jumlahDikirim();
+                $k->batas   = $k->batas_paket ?: 20;
+            }
+        }
+
+        return view('paket-detail', ['paket' => $paket, 'daftarKurir' => $daftarKurir]);
     }
 
     public function ubahStatus(Request $request, $id)

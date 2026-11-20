@@ -22,6 +22,7 @@ class TarifZonaSeeder extends Seeder
 
             if (!$tarif->exists) {
                 $tarif->tarif_per_kg = $isi[1];
+                $tarif->modal_per_kg = (int) round($isi[1] * 0.7);
             }
 
             $tarif->save();

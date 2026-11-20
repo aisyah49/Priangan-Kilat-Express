@@ -95,11 +95,21 @@ class Paket extends Model
         return \Carbon\Carbon::parse($waktu);
     }
 
+    // Tertahan = masih Transit (belum ditugaskan ke kurir) lebih dari 3 hari
     public function tertahan()
     {
-        if($this->status !='transit'){
+        if ($this->status != 'transit') {
             return false;
         }
         return $this->masukTransit()->lt(now()->subDays(3));
+    }
+
+    // Sudah berapa hari paket tertahan (dihitung dari waktu sekarang). 0 bila tidak tertahan.
+    public function hariTertahan()
+    {
+        if (!$this->tertahan()) {
+            return 0;
+        }
+        return (int) floor(now()->diffInDays($this->masukTransit(), true));
     }
 }

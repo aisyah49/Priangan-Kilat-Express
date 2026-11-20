@@ -39,6 +39,7 @@ Route::middleware(['auth', 'user:Admin'])->group(function () {
     Route::get('/admin/pelanggan', [PelangganController::class, 'index']);
     Route::get('/admin/pelanggan/baru', [PelangganController::class, 'formBaru']);
     Route::post('/admin/pelanggan', [PelangganController::class, 'simpan']);
+    Route::post('/admin/pelanggan/cepat', [PelangganController::class, 'simpanCepat']);
     Route::get('/admin/pelanggan/{id}/ubah', [PelangganController::class, 'formUbah']);
     Route::post('/admin/pelanggan/{id}/ubah', [PelangganController::class, 'ubah']);
 
@@ -76,5 +77,6 @@ Route::middleware(['auth', 'user:Manager'])->group(function () {
     Route::get('/manajer/tarif', [TarifController::class, 'tampil']);
     Route::post('/manajer/tarif', [TarifController::class, 'simpan']);
     Route::get('/manajer/laporan', [LaporanController::class, 'laporan']);
+    Route::get('/manajer/laporan/cod', [LaporanController::class, 'cod']);
     Route::get('/manajer/performa-kurir', [LaporanController::class, 'performa']);
 });

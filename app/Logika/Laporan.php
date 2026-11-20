@@ -2,7 +2,9 @@
 
 namespace App\Logika;
 
+use App\Models\Kurir;
 use App\Models\Paket;
+use App\Models\TarifZona;
 use Illuminate\Support\Facades\DB;
 
 class Laporan
@@ -25,11 +27,15 @@ class Laporan
         return ['baris' => $baris, 'total' => $total];
     }
 
+    // Pendapatan dan keuntungan per zona.
+    // keuntungan = pendapatan (ongkir + biaya COD + asuransi) - biaya kirim (berat ditagih x modal per kg zona)
     public static function pendapatanPerZona($dari, $sampai)
     {
         $data = Paket::whereBetween('tanggal_masuk', [$dari, $sampai])
             ->select(
                 'zona',
+                DB::raw('COUNT(*) as jumlah'),
+                DB::raw('COALESCE(SUM(berat_tertagih),0) as berat'),
                 DB::raw('COALESCE(SUM(ongkir),0) as ongkir'),
                 DB::raw('COALESCE(SUM(biaya_cod),0) as biaya_cod'),
                 DB::raw('COALESCE(SUM(biaya_asuransi),0) as biaya_asuransi')
@@ -38,22 +44,74 @@ class Laporan
             ->orderBy('zona')
             ->get();
 
+        $modal = TarifZona::pluck('modal_per_kg', 'zona');
+
         $baris = [];
-        $total = ['ongkir' => 0, 'biaya_cod' => 0, 'biaya_asuransi' => 0, 'total' => 0];
+        $total = [
+            'jumlah' => 0, 'berat' => 0, 'ongkir' => 0, 'biaya_cod' => 0,
+            'biaya_asuransi' => 0, 'total' => 0, 'biaya_kirim' => 0, 'untung' => 0, 'margin' => 0,
+        ];
 
         foreach ($data as $d) {
             $jumlah = $d->ongkir + $d->biaya_cod + $d->biaya_asuransi;
+            $biayaKirim = (int) round($d->berat * ($modal[$d->zona] ?? 0));
+            $untung = $jumlah - $biayaKirim;
+
             $baris[] = [
                 'zona' => $d->zona == null ? 'Tanpa zona' : 'Zona ' . $d->zona,
+                'jumlah' => $d->jumlah,
+                'berat' => $d->berat,
                 'ongkir' => $d->ongkir,
                 'biaya_cod' => $d->biaya_cod,
                 'biaya_asuransi' => $d->biaya_asuransi,
                 'total' => $jumlah,
+                'biaya_kirim' => $biayaKirim,
+                'untung' => $untung,
+                'margin' => $jumlah > 0 ? round($untung / $jumlah * 100, 1) : 0,
             ];
+            $total['jumlah'] += $d->jumlah;
+            $total['berat'] += $d->berat;
             $total['ongkir'] += $d->ongkir;
             $total['biaya_cod'] += $d->biaya_cod;
             $total['biaya_asuransi'] += $d->biaya_asuransi;
             $total['total'] += $jumlah;
+            $total['biaya_kirim'] += $biayaKirim;
+            $total['untung'] += $untung;
+        }
+        $total['margin'] = $total['total'] > 0 ? round($total['untung'] / $total['total'] * 100, 1) : 0;
+
+        return ['baris' => $baris, 'total' => $total];
+    }
+
+    // Rekap COD semua kurir (termasuk yang belum punya COD): paket COD berstatus Terkirim
+    public static function rekapCodSemuaKurir()
+    {
+        $jumlah = Paket::where('cod', true)
+            ->where('status', 'terkirim')
+            ->select(
+                'kurir_id',
+                DB::raw('SUM(CASE WHEN disetor_pada IS NULL THEN nilai_cod ELSE 0 END) as belum'),
+                DB::raw('SUM(CASE WHEN disetor_pada IS NOT NULL THEN nilai_cod ELSE 0 END) as sudah')
+            )
+            ->groupBy('kurir_id')
+            ->get()
+            ->keyBy('kurir_id');
+
+        $baris = [];
+        $total = ['belum' => 0, 'sudah' => 0];
+
+        foreach (Kurir::with('user')->orderBy('kode')->get() as $k) {
+            $belum = (int) ($jumlah[$k->id]->belum ?? 0);
+            $sudah = (int) ($jumlah[$k->id]->sudah ?? 0);
+            $baris[] = [
+                'kode'  => $k->kode,
+                'nama'  => $k->user->nama ?? '-',
+                'aktif' => (bool) ($k->user->aktif ?? false),
+                'belum' => $belum,
+                'sudah' => $sudah,
+            ];
+            $total['belum'] += $belum;
+            $total['sudah'] += $sudah;
         }
 
         return ['baris' => $baris, 'total' => $total];

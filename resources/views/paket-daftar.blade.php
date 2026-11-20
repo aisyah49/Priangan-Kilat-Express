@@ -23,7 +23,7 @@
     </form>
 
     <div class="legenda">
-        <div><span class="ikon">!</span> = Tertahan di status Transit lebih dari 3 hari</div>
+        <div><span class="ikon">!</span> = Tertahan: Transit lebih dari 3 hari belum ditugaskan ke kurir (jumlah hari tampil di kolom Status)</div>
         <div><span class="ikon">?</span> = Perlu verifikasi (berat belum ada)</div>
     </div>
 
@@ -56,7 +56,12 @@
                 <td>{{ $p->zona ?? '-' }}</td>
                 <td>{{ $p->berat_tertagih ? ($p->berat_tertagih + 0) . ' kg' : '-' }}</td>
                 <td>{{ ucfirst($p->layanan) }}</td>
-                <td><span class="lencana s-{{ $p->status }}">{{ \App\Models\Paket::STATUS[$p->status] }}</span></td>
+                <td>
+                    <span class="lencana s-{{ $p->status }}">{{ \App\Models\Paket::STATUS[$p->status] }}</span>
+                    @if ($p->tertahan())
+                        <br><span class="lencana s-gagal_kirim" style="margin-top:4px">Tertahan {{ $p->hariTertahan() }} hari</span>
+                    @endif
+                </td>
                 <td>{{ $p->kurir->kode ?? '-' }}</td>
                 <td class="aksi">
                     <a href="/admin/paket/{{ $p->no_resi }}">

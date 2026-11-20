@@ -33,20 +33,33 @@ class TarifController extends Controller
         if ((int) $nilai > 10000000) {
             return back()->with('error', 'Tarif terlalu besar.');
         }
-
         $baru = (int) $nilai;
 
-        if ($baru == $tarif->tarif_per_kg) {
+        // modal per kg (untuk laporan keuntungan), boleh 0
+        $modalBaru = $tarif->modal_per_kg;
+        if ($request->has('modal_per_kg')) {
+            $modal = preg_replace('/\D/', '', (string) $request->modal_per_kg);
+            if ($modal === '') {
+                return back()->with('error', 'Modal per kg harus berupa angka bulat (boleh 0).');
+            }
+            if ((int) $modal > 10000000) {
+                return back()->with('error', 'Modal per kg terlalu besar.');
+            }
+            $modalBaru = (int) $modal;
+        }
+
+        if ($baru == $tarif->tarif_per_kg && $modalBaru == $tarif->modal_per_kg) {
             return back()->with('sukses', 'Tarif Zona ' . $tarif->zona . ' tidak berubah.');
         }
 
         $tarif->tarif_per_kg = $baru;
-        $tarif->diubah_oleh  = auth()->user()->id;  
+        $tarif->modal_per_kg = $modalBaru;
+        $tarif->diubah_oleh  = auth()->user()->id;
         $tarif->save();
 
         return back()->with(
             'sukses',
-            'Tarif Zona ' . $tarif->zona . ' diubah menjadi Rp' . number_format($baru, 0, ',', '.') . '/kg. Berlaku untuk paket baru.'
+            'Zona ' . $tarif->zona . ' disimpan: tarif Rp' . number_format($baru, 0, ',', '.') . '/kg, modal Rp' . number_format($modalBaru, 0, ',', '.') . '/kg. Tarif baru berlaku untuk paket baru.'
         );
     }
 }

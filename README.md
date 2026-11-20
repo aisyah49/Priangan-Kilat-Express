@@ -54,7 +54,7 @@ Sistem untuk Pak Dedi, pemilik ekspedisi kecil di Bandung Raya. Pengguna: **Admi
 | 2 | Ongkir dari zona dan berat | Ya | Berat 1,2 kg zona 1 reguler = 2 kg × 8.000 = Rp16.000; Express Rp24.000; ubah tarif, paket lama tidak berubah |
 | 3 | Status berjenjang | Ya | Detail paket: loncat ditolak; Terkirim/Retur tidak bisa diubah |
 | 4 | Riwayat status | Ya | Tabel Riwayat Status di detail paket |
-| 5 | Gagal kirim maks 2× | Ya | Gagal ke-2 → kirim ulang ditolak, hanya Retur |
+| 5 | Gagal kirim maks 2× | Ya | Gagal ke-2 → kirim ulang  ditolak, hanya Retur |
 | 6 | Penugasan, batas 20 | Ya | Penugasan Kurir → lebih dari 20 ditolak; kurir nonaktif ditolak |
 | 7 | Cek resi publik | Ya | `/cek-resi` tanpa login, telepon 0812****789 |
 | 8 | COD dan setoran | Ya | Biaya COD 2% min Rp2.000; Setoran COD hanya paket COD Terkirim; rekap di Laporan |

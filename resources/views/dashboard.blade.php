@@ -45,12 +45,12 @@
         <div class="stat">
             <div class="label">Pendapatan bulan ini</div>
             <div class="angka">Rp {{ number_format($pendapatan['total']['total'], 0, ',', '.') }}</div>
-            <small>Bulan berjalan</small>
+            <small>Keuntungan Rp {{ number_format($pendapatan['total']['untung'], 0, ',', '.') }}</small>
         </div>
         <div class="stat">
             <div class="label">COD belum disetor</div>
             <div class="angka">Rp {{ number_format($codBelumDisetor, 0, ',', '.') }}</div>
-            <small><a href="/manajer/laporan?setor=belum#rekap-cod">Lihat rekap COD</a></small>
+            <small><a href="/manajer/laporan/cod">Lihat rekap COD</a></small>
         </div>
         <div class="stat">
             <div class="label">Kurir aktif</div>

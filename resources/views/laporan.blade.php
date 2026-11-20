@@ -2,7 +2,19 @@
 @section('judul', 'Laporan')
 
 @section('isi')
-    <h2>Laporan</h2>
+    <style>
+        table.lap { width: 100%; min-width: 0; margin-bottom: 8px; }
+        table.lap th.kanan, table.lap td.kanan { text-align: right; }
+        table.lap tr.total td { background: #eef3fb; font-weight: bold; border-top: 2px solid #dbe4f3; }
+        table.lap tr.total:hover td { background: #eef3fb; }
+        .lap-stat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 26px; }
+        .lap-stat .stat { display: flex; flex-direction: column; justify-content: center; min-height: 104px; padding: 16px 20px; }
+        .lap-stat .stat .label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; font-weight: bold; }
+        .lap-stat .stat .angka { font-size: 22px; margin: 6px 0 2px; }
+        @media (max-width: 1000px) { .lap-stat { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 520px)  { .lap-stat { grid-template-columns: 1fr; } }
+    </style>
+
 
     <form method="GET" action="/manajer/laporan" class="filter-baris">
         <div>
@@ -13,152 +25,107 @@
             <label class="teks">Sampai tanggal</label>
             <input type="date" name="sampai" value="{{ $sampai }}">
         </div>
-        <input type="hidden" name="cod_dari" value="{{ $codDari }}">
-        <input type="hidden" name="cod_sampai" value="{{ $codSampai }}">
-        <input type="hidden" name="kurir_id" value="{{ $kurirId }}">
-        <input type="hidden" name="setor" value="{{ $setor }}">
         <button class="biru" type="submit">Tampilkan</button>
     </form>
+    <p class="petunjuk" style="margin:-6px 0 18px">Berdasarkan tanggal paket masuk.</p>
 
-    <div class="dua-kolom auto">
-        <div>
-            <h3>Laporan Pengiriman</h3>
-            <table class="otomatis">
-                <tr><th>Status</th><th>Jumlah Paket</th></tr>
-                @foreach ($pengiriman['baris'] as $b)
-                    <tr><td>{{ $b['nama'] }}</td><td>{{ $b['jumlah'] }}</td></tr>
-                @endforeach
-                <tr><th>Total</th><th>{{ $pengiriman['total'] }}</th></tr>
-            </table>
+    @php $t = $pendapatan['total']; @endphp
+    <div class="lap-stat">
+        <div class="stat">
+            <div class="label">Total paket</div>
+            <div class="angka">{{ $pengiriman['total'] }}</div>
         </div>
-
-        <div>
-            <h3>Pendapatan per Zona</h3>
-            <table class="otomatis">
-                <tr><th>Zona</th><th>Ongkir</th><th>Biaya COD</th><th>Asuransi</th><th>Total</th></tr>
-                @foreach ($pendapatan['baris'] as $b)
-                    <tr>
-                        <td>{{ $b['zona'] }}</td>
-                        <td>Rp {{ number_format($b['ongkir'], 0, ',', '.') }}</td>
-                        <td>Rp {{ number_format($b['biaya_cod'], 0, ',', '.') }}</td>
-                        <td>Rp {{ number_format($b['biaya_asuransi'], 0, ',', '.') }}</td>
-                        <td>Rp {{ number_format($b['total'], 0, ',', '.') }}</td>
-                    </tr>
-                @endforeach
-                <tr>
-                    <th>Total</th>
-                    <th>Rp {{ number_format($pendapatan['total']['ongkir'], 0, ',', '.') }}</th>
-                    <th>Rp {{ number_format($pendapatan['total']['biaya_cod'], 0, ',', '.') }}</th>
-                    <th>Rp {{ number_format($pendapatan['total']['biaya_asuransi'], 0, ',', '.') }}</th>
-                    <th>Rp {{ number_format($pendapatan['total']['total'], 0, ',', '.') }}</th>
-                </tr>
-            </table>
+        <div class="stat">
+            <div class="label">Pendapatan</div>
+            <div class="angka">Rp {{ number_format($t['total'], 0, ',', '.') }}</div>
+        </div>
+        <div class="stat">
+            <div class="label">Biaya kirim (modal)</div>
+            <div class="angka">Rp {{ number_format($t['biaya_kirim'], 0, ',', '.') }}</div>
+        </div>
+        <div class="stat">
+            <div class="label">Keuntungan</div>
+            <div class="angka" style="color:{{ $t['untung'] >= 0 ? '#166534' : '#991b1b' }}">Rp {{ number_format($t['untung'], 0, ',', '.') }}</div>
+            <small>Margin {{ $t['margin'] }}%</small>
         </div>
     </div>
 
-    <h3 id="rekap-cod" style="margin-top:12px">Rekap COD</h3>
-
-    <form method="GET" action="/manajer/laporan" class="filter-baris">
-        <input type="hidden" name="dari" value="{{ $dari }}">
-        <input type="hidden" name="sampai" value="{{ $sampai }}">
-        <div>
-            <label class="teks">Terkirim dari</label>
-            <input type="date" name="cod_dari" value="{{ $codDari }}">
-        </div>
-        <div>
-            <label class="teks">Sampai tanggal</label>
-            <input type="date" name="cod_sampai" value="{{ $codSampai }}">
-        </div>
-        <div>
-            <label class="teks">Kurir</label>
-            <select name="kurir_id">
-                <option value="">Semua kurir</option>
-                @foreach ($daftarKurir as $k)
-                    <option value="{{ $k->id }}" {{ $kurirId == $k->id ? 'selected' : '' }}>
-                        {{ $k->kode }} - {{ $k->user->nama ?? '' }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-        <div>
-            <label class="teks">Status setor</label>
-            <select name="setor">
-                <option value="">Semua</option>
-                <option value="belum" {{ $setor == 'belum' ? 'selected' : '' }}>Belum disetor</option>
-                <option value="sudah" {{ $setor == 'sudah' ? 'selected' : '' }}>Sudah disetor</option>
-            </select>
-        </div>
-        <button class="biru" type="submit">Tampilkan</button>
-        <a class="tombol-garis" href="/manajer/laporan?dari={{ $dari }}&amp;sampai={{ $sampai }}">Reset</a>
-    </form>
-    <p class="petunjuk">Rekap COD tidak dipengaruhi periode laporan di atas. Kosongkan tanggal untuk semua paket COD yang sudah terkirim.</p>
-
-    <div class="statistik">
-        <div class="stat">
-            <div class="label">Paket COD terkirim</div>
-            <div class="angka">{{ $totalCod['jumlah'] }}</div>
-        </div>
-        <div class="stat">
-            <div class="label">Belum disetor</div>
-            <div class="angka">Rp {{ number_format($totalCod['belum'], 0, ',', '.') }}</div>
-        </div>
-        <div class="stat">
-            <div class="label">Sudah disetor</div>
-            <div class="angka">Rp {{ number_format($totalCod['sudah'], 0, ',', '.') }}</div>
-        </div>
-        <div class="stat">
-            <div class="label">Total nilai COD</div>
-            <div class="angka">Rp {{ number_format($totalCod['belum'] + $totalCod['sudah'], 0, ',', '.') }}</div>
-        </div>
-    </div>
-
-    <h3>Rekap COD per Kurir</h3>
-    <table class="otomatis" style="min-width:720px">
-        <tr>
-            <th>Kode Kurir</th>
-            <th>Nama</th>
-            <th>Jumlah Paket</th>
-            <th>Belum Disetor</th>
-            <th>Sudah Disetor</th>
-            <th>Total</th>
-        </tr>
-        @foreach ($perKurir as $r)
+    <h3>Laporan Pengiriman</h3>
+    <table class="lap">
+        <tr><th style="text-align:center">Status</th><th style="text-align:center">Jumlah Paket</th></tr>
+        @foreach ($pengiriman['baris'] as $b)
             <tr>
-                <td>{{ $r['kode'] }}</td>
-                <td>{{ $r['nama'] }}</td>
-                <td>{{ $r['jumlah'] }}</td>
-                <td>Rp {{ number_format($r['belum'], 0, ',', '.') }}</td>
-                <td>Rp {{ number_format($r['sudah'], 0, ',', '.') }}</td>
-                <td>Rp {{ number_format($r['belum'] + $r['sudah'], 0, ',', '.') }}</td>
+                <td style="text-align:center">{{ $b['nama'] }}</td>
+                <td style="text-align:center">{{ $b['jumlah'] }}</td>
             </tr>
         @endforeach
-        @if (count($perKurir) == 0)
-            <tr><td colspan="6">Tidak ada data COD untuk filter ini.</td></tr>
-        @endif
+        <tr class="total"><td style="text-align:center">Total</td><td style="text-align:center">{{ $pengiriman['total'] }}</td></tr>
     </table>
 
-    <h3>Rincian Paket COD</h3>
-    <table>
+    <h3 style="margin-top:28px">Tarif per Zona</h3>
+    <table class="lap">
         <tr>
-            <th>No. Resi</th>
-            <th>Kurir</th>
-            <th>Tanggal Terkirim</th>
-            <th>Nilai COD</th>
-            <th>Status Setor</th>
-            <th>Tanggal Setor</th>
+            <th>Zona</th>
+            <th>Wilayah</th>
+            <th class="kanan">Tarif per kg</th>
+            <th class="kanan">Modal per kg</th>
+            <th class="kanan">Laba per kg</th>
         </tr>
-        @foreach ($paketCod as $p)
+        @foreach ($tarifZona as $z)
             <tr>
-                <td>{{ $p->no_resi }}</td>
-                <td>{{ $p->kurir->kode ?? '-' }}</td>
-                <td>{{ $p->terkirim_pada ? $p->terkirim_pada->format('d M Y') : '-' }}</td>
-                <td>Rp {{ number_format($p->nilai_cod, 0, ',', '.') }}</td>
-                <td><span class="lencana {{ $p->sudahDisetor() ? 'ok' : 'tunggu' }}">{{ $p->sudahDisetor() ? 'Sudah disetor' : 'Belum disetor' }}</span></td>
-                <td>{{ $p->disetor_pada ? $p->disetor_pada->format('d M Y') : '-' }}</td>
+                <td>{{ $z->zona }}</td>
+                <td>{{ $z->nama_zona }}</td>
+                <td class="kanan">Rp {{ number_format($z->tarif_per_kg, 0, ',', '.') }}</td>
+                <td class="kanan">Rp {{ number_format($z->modal_per_kg, 0, ',', '.') }}</td>
+                <td class="kanan">Rp {{ number_format($z->tarif_per_kg - $z->modal_per_kg, 0, ',', '.') }}</td>
             </tr>
         @endforeach
-        @if ($paketCod->count() == 0)
-            <tr><td colspan="6">Tidak ada paket COD untuk filter ini.</td></tr>
-        @endif
     </table>
+    <p class="petunjuk">Tarif dan modal diubah di menu <a href="/manajer/tarif">Tarif Zona</a>. Modal = perkiraan biaya pengiriman per kg yang dikeluarkan perusahaan.</p>
+
+    <h3 style="margin-top:28px">Pendapatan dan Keuntungan per Zona</h3>
+    <table class="lap">
+        <tr>
+            <th>Zona</th>
+            <th class="kanan">Paket</th>
+            <th class="kanan">Berat</th>
+            <th class="kanan">Ongkir</th>
+            <th class="kanan">Biaya COD</th>
+            <th class="kanan">Asuransi</th>
+            <th class="kanan">Pendapatan</th>
+            <th class="kanan">Biaya Kirim</th>
+            <th class="kanan">Keuntungan</th>
+            <th class="kanan">Margin</th>
+        </tr>
+        @foreach ($pendapatan['baris'] as $b)
+            <tr>
+                <td>{{ $b['zona'] }}</td>
+                <td class="kanan">{{ $b['jumlah'] }}</td>
+                <td class="kanan">{{ $b['berat'] + 0 }} kg</td>
+                <td class="kanan">Rp {{ number_format($b['ongkir'], 0, ',', '.') }}</td>
+                <td class="kanan">Rp {{ number_format($b['biaya_cod'], 0, ',', '.') }}</td>
+                <td class="kanan">Rp {{ number_format($b['biaya_asuransi'], 0, ',', '.') }}</td>
+                <td class="kanan">Rp {{ number_format($b['total'], 0, ',', '.') }}</td>
+                <td class="kanan">Rp {{ number_format($b['biaya_kirim'], 0, ',', '.') }}</td>
+                <td class="kanan" style="font-weight:bold">Rp {{ number_format($b['untung'], 0, ',', '.') }}</td>
+                <td class="kanan">{{ $b['margin'] }}%</td>
+            </tr>
+        @endforeach
+        @if (count($pendapatan['baris']) == 0)
+            <tr><td colspan="10">Tidak ada paket pada periode ini.</td></tr>
+        @endif
+        <tr class="total">
+            <td>Total</td>
+            <td class="kanan">{{ $t['jumlah'] }}</td>
+            <td class="kanan">{{ $t['berat'] + 0 }} kg</td>
+            <td class="kanan">Rp {{ number_format($t['ongkir'], 0, ',', '.') }}</td>
+            <td class="kanan">Rp {{ number_format($t['biaya_cod'], 0, ',', '.') }}</td>
+            <td class="kanan">Rp {{ number_format($t['biaya_asuransi'], 0, ',', '.') }}</td>
+            <td class="kanan">Rp {{ number_format($t['total'], 0, ',', '.') }}</td>
+            <td class="kanan">Rp {{ number_format($t['biaya_kirim'], 0, ',', '.') }}</td>
+            <td class="kanan">Rp {{ number_format($t['untung'], 0, ',', '.') }}</td>
+            <td class="kanan">{{ $t['margin'] }}%</td>
+        </tr>
+    </table>
+    <p class="petunjuk">Keuntungan = Pendapatan (ongkir + biaya COD + asuransi) - Biaya Kirim (berat ditagih x modal per kg zona).</p>
 @endsection
