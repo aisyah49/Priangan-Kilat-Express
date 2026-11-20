@@ -1,0 +1,359 @@
+:root {
+    --biru: #1d4ed8;
+    --biru-tua: #1e3a8a;
+    --biru-muda: #eff6ff;
+    --biru-garis: #bfdbfe;
+    --teks: #0f172a;
+    --abu: #475569;
+    --merah: #b91c1c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--teks);
+}
+
+ion-content {
+    --background: #f4f7fc;
+}
+
+
+/* ---------- Bar judul (atas) ---------- */
+
+.bar-judul {
+    position: relative;
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+    color: var(--biru-tua);
+    background: #fff;
+    border-bottom: 2px solid var(--biru-tua);
+    padding: calc(16px + env(safe-area-inset-top)) 48px 14px;
+}
+
+.bar-judul .kembali {
+    position: absolute;
+    left: 8px;
+    bottom: 6px;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: none;
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--biru-tua);
+}
+
+.halaman {
+    padding: 16px;
+}
+
+.tengah {
+    text-align: center;
+}
+
+.kecil {
+    font-size: 13px;
+    color: var(--abu);
+}
+
+
+/* ---------- Kartu ---------- */
+
+.kartu {
+    background: #fff;
+    border: 1px solid #dbe4f3;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.kartu.klik:active {
+    background: var(--biru-muda);
+}
+
+.baris-atas {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.resi {
+    font-weight: bold;
+    font-size: 16px;
+    color: var(--biru-tua);
+}
+
+.tautan {
+    text-align: right;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--biru);
+    margin-top: 4px;
+}
+
+
+/* ---------- Lencana status (warna sama dengan web) ---------- */
+
+.lencana {
+    display: inline-block;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+    background: #fff;
+}
+
+.lencana.s-dikirim {
+    background: #dbeafe;
+    color: #1e40af;
+    border-color: #93c5fd;
+}
+
+.lencana.s-terkirim {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #86efac;
+}
+
+.lencana.s-gagal {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #fca5a5;
+}
+
+.lencana.ok {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #86efac;
+}
+
+.lencana.tunggu {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #fcd34d;
+}
+
+
+/* ---------- Formulir ---------- */
+
+label.teks {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+    margin: 16px 0 6px;
+}
+
+.isian {
+    width: 100%;
+    border: 2px solid var(--biru-tua);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--teks);
+    background: #fff;
+}
+
+.isian:focus {
+    outline: none;
+    border-color: var(--biru);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+}
+
+textarea.isian {
+    min-height: 120px;
+    resize: none;
+}
+
+.tombol {
+    display: block;
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px;
+    border: 2px solid var(--biru);
+    border-radius: 10px;
+    background: var(--biru);
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.tombol:disabled {
+    opacity: 0.6;
+}
+
+.tombol.garis {
+    background: #fff;
+    color: var(--biru-tua);
+    border-color: var(--biru-tua);
+}
+
+.pesan-error {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: var(--merah);
+    font-size: 14px;
+}
+
+.pesan-sukses {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    font-size: 14px;
+}
+
+
+/* ---------- Pilihan hasil pengantaran ---------- */
+
+.pilihan {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 2px;
+    font-size: 15px;
+}
+
+.bulat {
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--biru-tua);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.bulat.pilih::after {
+    content: '';
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--biru);
+}
+
+
+/* ---------- Halaman login ---------- */
+
+.logo {
+    display: block;
+    height: 84px;
+    width: auto;
+    margin: 8px auto 4px;
+}
+
+.judul-besar {
+    text-align: center;
+    font-size: 22px;
+    color: var(--biru-tua);
+    margin: 8px 0 4px;
+}
+
+
+/* ---------- Total COD ---------- */
+
+.total-cod .nilai {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--biru-tua);
+    margin-top: 4px;
+}
+
+.total-cod .label {
+    font-size: 14px;
+    color: var(--abu);
+}
+
+.sub-judul {
+    font-weight: bold;
+    margin: 18px 0 10px;
+    font-size: 15px;
+}
+
+.saring {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 12px;
+    flex-wrap: wrap;
+}
+
+.saring button {
+    border: 1.5px solid var(--biru-tua);
+    background: #fff;
+    color: var(--biru-tua);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.saring button.aktif {
+    background: var(--biru);
+    border-color: var(--biru);
+    color: #fff;
+}
+
+
+/* ---------- Banner wajib ganti password ---------- */
+
+.banner-putus {
+    border: 2px dashed var(--biru-tua);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: var(--biru-muda);
+    line-height: 1.5;
+}
+
+
+/* ---------- Menu bawah ---------- */
+
+.tab-bawah {
+    display: flex;
+    background: #fff;
+    border-top: 2px solid var(--biru-tua);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tab-bawah a {
+    flex: 1;
+    text-align: center;
+    padding: 9px 0 8px;
+    color: var(--abu);
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.tab-bawah .kotak {
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--biru-tua);
+    border-radius: 7px;
+    margin: 0 auto 4px;
+}
+
+.tab-bawah a.aktif {
+    font-weight: bold;
+    color: var(--biru-tua);
+}
+
+.tab-bawah a.aktif .kotak {
+    background: var(--biru);
+    border-color: var(--biru);
+}
