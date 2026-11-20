@@ -4,7 +4,7 @@
 
     <ion-content>
       <div class="halaman">
-        <img class="logo" src="/logo.png" alt="Logo" @error="$event.target.style.display = 'none'" />
+        <img class="logo" src="/logo%20ekspedisi.png" alt="Logo" @error="$event.target.style.display = 'none'" />
         <h2 class="judul-besar">Masuk Kurir</h2>
 
         <label class="teks">Kode kurir</label>
